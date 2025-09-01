@@ -6,7 +6,6 @@ import {
   Button, 
   Input,
   Container,
-  Switch,
   Grid
 } from "@chakra-ui/react";
 import { ArrowLeft, Search } from "lucide-react";
@@ -117,6 +116,32 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     // In a real app, this would make an API call to update the client's licenses
     console.log(`${enabled ? 'Enabling' : 'Disabling'} product ${productId} for client ${client.name}`);
   };
+
+  // Custom Toggle Switch Component
+  const ToggleSwitch = ({ isChecked, onChange, testId }: { isChecked: boolean; onChange: (checked: boolean) => void; testId?: string }) => (
+    <Button
+      onClick={() => onChange(!isChecked)}
+      bg={isChecked ? 'indigo.500' : 'gray.300'}
+      _hover={{ bg: isChecked ? 'indigo.600' : 'gray.400' }}
+      position="relative"
+      w="12"
+      h="6"
+      rounded="full"
+      p="1"
+      transition="all 0.2s"
+      data-testid={testId}
+    >
+      <Box
+        w="4"
+        h="4"
+        bg="white"
+        rounded="full"
+        shadow="md"
+        transform={isChecked ? 'translateX(24px)' : 'translateX(0px)'}
+        transition="transform 0.2s"
+      />
+    </Button>
+  );
 
   const filteredSites = client.sites.filter(site => 
     site.name.toLowerCase().includes(siteSearchTerm.toLowerCase()) ||
@@ -289,12 +314,10 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                           {product.description}
                         </Text>
                       </Box>
-                      <Switch
-                        size="md"
+                      <ToggleSwitch
                         isChecked={product.licensed}
-                        onChange={(e) => handleProductToggle(product.id, e.target.checked)}
-                        colorScheme="indigo"
-                        data-testid={`switch-${product.id}`}
+                        onChange={(checked) => handleProductToggle(product.id, checked)}
+                        testId={`switch-${product.id}`}
                       />
                     </Flex>
 
