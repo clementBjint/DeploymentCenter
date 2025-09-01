@@ -35,7 +35,8 @@ export const StatusBadge = ({ status }: StatusBadgeProps) => {
     },
   };
 
-  const currentStatus = statusStyles[status];
+  // Fallback to 'up-to-date' if status is not found
+  const currentStatus = statusStyles[status] || statusStyles['up-to-date'];
   const IconComponent = currentStatus.icon;
 
   return (
