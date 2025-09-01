@@ -1,37 +1,47 @@
-import { Box, Container, Flex, Heading, IconButton, Avatar, Text, HStack } from "@chakra-ui/react";
+import { Box, Flex, Text, Button, Image } from "@chakra-ui/react";
 import { Bell } from "lucide-react";
 
 export const Header = () => (
-  <Box bg="white" shadow="sm" position="sticky" top="0" zIndex="sticky">
-    <Container maxW="8xl" px={{ base: 4, sm: 6, lg: 8 }}>
+  <Box as="header" bg="white" shadow="sm">
+    <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
       <Flex h="16" align="center" justify="space-between">
         <Flex align="center" gap="4">
-          <img 
+          <Image 
             src="https://www.mozzaik365.com/wp-content/uploads/2023/08/logo-mozzaik365.svg" 
             alt="Mozzaik365 Logo" 
-            style={{ height: '32px' }}
+            h="8" 
           />
-          <Heading size="lg" color="gray.700">Deployment Center</Heading>
+          <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+            Deployment Center
+          </Text>
         </Flex>
         <Flex align="center" gap="4">
-          <IconButton
-            variant="ghost"
-            colorScheme="gray"
-            aria-label="Notifications"
-            size="md"
-            data-testid="button-notifications"
-            _hover={{ bg: 'gray.100' }}
+          <Button
+            rounded="full"
+            bg="gray.100"
+            color="gray.600"
+            p="2"
+            minW="auto"
+            h="auto"
+            _hover={{ bg: "gray.200", color: "gray.700" }}
           >
-            <Bell size={20} />
-          </IconButton>
-          <HStack gap="2">
-            <Avatar.Root size="sm" name="Xavier B" bg="purple.500" color="white">
-              <Avatar.Fallback>XB</Avatar.Fallback>
-            </Avatar.Root>
-            <Text fontSize="sm" fontWeight="medium" color="gray.700">Xavier B.</Text>
-          </HStack>
+            <Bell size={24} />
+          </Button>
+          <Flex align="center" gap="2">
+            <Image 
+              alt="User" 
+              src="https://placehold.co/32x32/9333ea/ffffff?text=XB" 
+              w="8" 
+              h="8" 
+              rounded="full" 
+              objectFit="cover" 
+            />
+            <Text fontSize="sm" fontWeight="medium" color="gray.700">
+              Xavier B.
+            </Text>
+          </Flex>
         </Flex>
       </Flex>
-    </Container>
+    </Box>
   </Box>
 );

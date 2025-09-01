@@ -1,0 +1,650 @@
+import React, { useState, useEffect, useMemo } from 'react';
+
+// --- MOCK DATA ---
+// This data simulates what would come from your backend database, updated with review feedback.
+
+const initialClientsData = [
+  {
+    id: 1,
+    name: 'Contoso Ltd.',
+    tenantId: 'contoso.onmicrosoft.com',
+    licensedProducts: ['prod_webparts', 'prod_newsletter', 'prod_translator'],
+    contacts: [
+        { id: 1, name: 'Admin Contact', email: 'admin@contoso.com', role: 'Admin SharePoint' },
+        { id: 2, name: 'Billing Contact', email: 'billing@contoso.com', role: 'Contact Client' },
+    ],
+    config: {
+        tenantName: 'contoso',
+        isActive: true,
+    },
+    sites: [
+      {
+        id: 101,
+        name: 'Main Intranet',
+        url: 'https://contoso.sharepoint.com/sites/intranet',
+        packages: [
+          { id: 1001, name: 'mozzaik365-webparts', title: 'Mozzaik365 - WebParts', installedVersion: '2.5.1', latestVersion: '2.6.0', status: 'error', lastDeployed: '2025-07-09T14:20:00Z', error: { code: 'E_PERM_DENIED', message: 'API permission "Sites.FullControl.All" has not been granted by the administrator.', resolution: 'Please ask the client\'s SharePoint administrator to approve the pending API permissions in the SharePoint Admin Center.' } },
+          { id: 1002, name: 'mozzaik365-newsletter', title: 'Mozzaik365 - Newsletter', installedVersion: '1.8.2', latestVersion: '1.8.2', status: 'success', lastDeployed: '2025-06-28T10:05:00Z', error: null },
+          { id: 1003, name: 'mozzaik365-translator', title: 'Mozzaik365 - Translator', installedVersion: '1.1.0', latestVersion: '1.1.0', status: 'success', lastDeployed: '2025-06-28T10:05:00Z', error: null },
+        ]
+      },
+      {
+        id: 102,
+        name: 'HR Department Site',
+        url: 'https://contoso.sharepoint.com/sites/hr',
+        packages: [
+          { id: 1001, name: 'mozzaik365-webparts', title: 'Mozzaik365 - WebParts', installedVersion: '2.6.0', latestVersion: '2.6.0', status: 'success', lastDeployed: '2025-07-10T09:15:00Z', error: null },
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    name: 'Nuvia Inc.',
+    tenantId: 'nuvia.onmicrosoft.com',
+    licensedProducts: ['prod_webparts', 'prod_newsletter'],
+    contacts: [
+        { id: 1, name: 'Jane Doe', email: 'jane.d@nuvia.com', role: 'Admin Azure' },
+    ],
+    config: {
+        tenantName: 'nuvia',
+        isActive: true,
+    },
+    sites: [
+      {
+        id: 201,
+        name: 'Global App Catalog',
+        url: 'https://nuvia.sharepoint.com/sites/appcatalog',
+        packages: [
+          { id: 1001, name: 'mozzaik365-webparts', title: 'Mozzaik365 - WebParts', installedVersion: '2.5.1', latestVersion: '2.6.0', status: 'in-progress', lastDeployed: '2025-07-10T16:15:00Z', error: null },
+          { id: 1002, name: 'mozzaik365-newsletter', title: 'Mozzaik365 - Newsletter', installedVersion: '1.8.1', latestVersion: '1.8.2', status: 'queued', lastDeployed: '2025-06-20T11:00:00Z', error: null },
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    name: 'Lapointe Group',
+    tenantId: 'lapointe.onmicrosoft.com',
+    licensedProducts: ['prod_webparts', 'prod_newsletter'],
+    contacts: [
+        { id: 1, name: 'Pierre Martin', email: 'pmartin@lapointe.fr', role: 'Admin SharePoint' },
+    ],
+    config: {
+        tenantName: 'lapointe',
+        isActive: true,
+    },
+    sites: [
+      {
+        id: 301,
+        name: 'Corporate App Catalog',
+        url: 'https://lapointe.sharepoint.com/sites/appcatalog',
+        packages: [
+          { id: 1001, name: 'mozzaik365-webparts', title: 'Mozzaik365 - WebParts', installedVersion: '2.6.0', latestVersion: '2.6.0', status: 'success', lastDeployed: '2025-07-10T09:15:00Z', error: null },
+          { id: 1002, name: 'mozzaik365-newsletter', title: 'Mozzaik365 - Newsletter', installedVersion: '1.8.2', latestVersion: '1.8.2', status: 'success', lastDeployed: '2025-07-10T09:15:00Z', error: null },
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    name: 'Bouygues TF1',
+    tenantId: 'tf1.onmicrosoft.com',
+    licensedProducts: ['prod_webparts', 'prod_newsletter'],
+    contacts: [
+        { id: 1, name: 'Support Desk', email: 'support@tf1.fr', role: 'Contact Client' },
+    ],
+    config: {
+        tenantName: 'tf1',
+        isActive: false,
+    },
+    sites: [
+      {
+        id: 401,
+        name: 'Main App Catalog',
+        url: 'https://tf1.sharepoint.com/sites/appcatalog',
+        packages: [
+          { id: 1001, name: 'mozzaik365-webparts', title: 'Mozzaik365 - WebParts', installedVersion: '1.2.0', latestVersion: '2.6.0', status: 'outdated', lastDeployed: '2023-01-15T12:00:00Z', error: { code: 'E_CLIENT_UNREACHABLE', message: 'Failed to connect to client tenant. The configured credentials may have expired or been revoked.', resolution: 'Please contact the client to re-validate the application credentials.' } },
+          { id: 1002, name: 'mozzaik365-newsletter', title: 'Mozzaik365 - Newsletter', installedVersion: '1.1.0', latestVersion: '1.8.2', status: 'outdated', lastDeployed: '2023-01-15T12:00:00Z', error: null },
+        ]
+      }
+    ]
+  },
+];
+
+const allProducts = [
+    { id: 'prod_webparts', name: 'Mozzaik365 - WebParts', description: 'Core package of all webparts for a modern SharePoint experience.' },
+    { id: 'prod_newsletter', name: 'Mozzaik365 - Newsletter', description: 'Create and distribute engaging newsletters within your organization.' },
+    { id: 'prod_translator', name: 'Mozzaik365 - Translator', description: 'Real-time content translation for multilingual sites.' },
+    { id: 'prod_analytics', name: 'Mozzaik365 - Analytics', description: 'Advanced analytics dashboard for site usage and user engagement.' },
+];
+
+const contactRoles = ["Admin SharePoint", "Admin Azure", "Admin Sécurité", "Réseau", "Contact Client"];
+
+// --- SVG ICONS ---
+const Icon = ({ path, className = 'w-6 h-6' }) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className={className}>
+    {path}
+  </svg>
+);
+
+const ICONS = {
+    chevronDown: <path fillRule="evenodd" d="M12.53 16.28a.75.75 0 01-1.06 0l-7.5-7.5a.75.75 0 011.06-1.06L12 14.69l6.97-6.97a.75.75 0 111.06 1.06l-7.5 7.5z" clipRule="evenodd" />,
+    chevronUpDown: <path fillRule="evenodd" d="M11.22 5.22a.75.75 0 011.06 0l3.75 3.75a.75.75 0 01-1.06 1.06L12 7.06l-2.97 2.97a.75.75 0 01-1.06-1.06l3.75-3.75zm-3.75 9a.75.75 0 011.06 0L12 17.94l2.97-2.97a.75.75 0 011.06 1.06l-3.75 3.75a.75.75 0 01-1.06 0l-3.75-3.75a.75.75 0 010-1.06z" clipRule="evenodd" />,
+    search: <path fillRule="evenodd" d="M10.5 3.75a6.75 6.75 0 100 13.5 6.75 6.75 0 000-13.5zM2.25 10.5a8.25 8.25 0 1114.59 5.28l4.69 4.69a.75.75 0 11-1.06 1.06l-4.69-4.69A8.25 8.25 0 012.25 10.5z" clipRule="evenodd" />,
+    bell: <path fillRule="evenodd" d="M11.25 4.5a7.5 7.5 0 00-7.5 7.5c0 1.55.44 3.05 1.24 4.36A.75.75 0 014.25 17h15.5a.75.75 0 01-.74 1.14 12.06 12.06 0 00-1.24 4.36A7.5 7.5 0 0011.25 4.5zM3.518 15A9.002 9.002 0 012.25 12c0-4.97 4.03-9 9-9s9 4.03 9 9a9.002 9.002 0 01-1.268 3H3.518zM12 20.25a.75.75 0 01.75.75v.008a.75.75 0 01-1.5 0v-.008a.75.75 0 01.75-.75z" clipRule="evenodd" />,
+    checkCircle: <path fillRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 10-1.06-1.06l-4.5 4.5-2.25-2.25a.75.75 0 00-1.06 1.06l2.75 2.75c.3.3.78.3 1.08 0l5-5z" clipRule="evenodd" />,
+    xCircle: <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 011.06 0L12 10.94l1.72-1.72a.75.75 0 111.06 1.06L13.06 12l1.72 1.72a.75.75 0 11-1.06 1.06L12 13.06l-1.72 1.72a.75.75 0 11-1.06-1.06L10.94 12l-1.72-1.72a.75.75 0 010-1.06z" clipRule="evenodd" />,
+    clock: <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 6a.75.75 0 00-1.5 0v6c0 .414.336.75.75.75h4.5a.75.75 0 000-1.5h-3.75V6z" clipRule="evenodd" />,
+    arrowPath: <path fillRule="evenodd" d="M4.755 10.059a7.5 7.5 0 0112.548-3.364l1.903 1.903h-4.5a.75.75 0 000 1.5h6a.75.75 0 00.75-.75v-6a.75.75 0 00-1.5 0v4.514l-1.651-1.652a9 9 0 10-1.292 12.121A.75.75 0 0014.35 18.27a7.5 7.5 0 01-9.595-8.211z" clipRule="evenodd" />,
+    plus: <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 9a.75.75 0 00-1.5 0v2.25H9a.75.75 0 000 1.5h2.25V15a.75.75 0 001.5 0v-2.25H15a.75.75 0 000-1.5h-2.25V9z" clipRule="evenodd" />,
+    trash: <path fillRule="evenodd" d="M16.5 4.478v.227a48.816 48.816 0 013.878.512.75.75 0 11-.256 1.478l-.209-.035-2.13 15.08a2.25 2.25 0 01-2.23 1.954H8.484a2.25 2.25 0 01-2.23-1.954L4.122 6.741l-.209.035a.75.75 0 01-.256-1.478A48.567 48.567 0 017.5 4.705v-.227c0-1.564 1.213-2.9 2.816-2.951a52.662 52.662 0 013.369 0c1.603.051 2.815 1.387 2.815 2.951zm-6.136-1.452a51.196 51.196 0 013.273 0C14.39 3.05 15 3.684 15 4.478v.113a49.488 49.488 0 00-6 0v-.113c0-.794.609-1.428 1.364-1.452zm-.385 5.032a.75.75 0 01.75.75v10.5a.75.75 0 01-1.5 0v-10.5a.75.75 0 01.75-.75zM12 8.25a.75.75 0 01.75.75v10.5a.75.75 0 01-1.5 0v-10.5A.75.75 0 0112 8.25z" clipRule="evenodd" />,
+    download: <path fillRule="evenodd" d="M12 2.25a.75.75 0 01.75.75v11.69l3.22-3.22a.75.75 0 111.06 1.06l-4.5 4.5a.75.75 0 01-1.06 0l-4.5-4.5a.75.75 0 111.06-1.06l3.22 3.22V3a.75.75 0 01.75-.75zm-9 13.5a.75.75 0 01.75.75v2.25a1.5 1.5 0 001.5 1.5h10.5a1.5 1.5 0 001.5-1.5V16.5a.75.75 0 011.5 0v2.25a3 3 0 01-3 3H5.25a3 3 0 01-3-3V16.5a.75.75 0 01.75-.75z" clipRule="evenodd" />,
+    infoCircle: <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zM12.75 9a.75.75 0 00-1.5 0v6a.75.75 0 001.5 0V9zm-1.5-1.5a.75.75 0 000 1.5.75.75 0 000-1.5z" clipRule="evenodd" />,
+    server: <path fillRule="evenodd" d="M6.75 2.25A.75.75 0 017.5 3v1.5h9V3A.75.75 0 0118 3v1.5h.75a3 3 0 013 3v9a3 3 0 01-3 3H5.25a3 3 0 01-3-3V7.5a3 3 0 013-3H6v-1.5A.75.75 0 016.75 2.25zM6 6.75A.75.75 0 016.75 6H12v1.5H6.75A.75.75 0 016 6.75zM6.75 9a.75.75 0 000 1.5H12v-1.5H6.75zM13.5 6a.75.75 0 01.75.75v1.5h3a.75.75 0 010 1.5h-3v1.5a.75.75 0 01-1.5 0v-4.5a.75.75 0 01.75-.75z" clipRule="evenodd" />,
+    users: <path fillRule="evenodd" d="M8.25 6.75a3.75 3.75 0 117.5 0 3.75 3.75 0 01-7.5 0zM15.75 9.75a3 3 0 00-3-3H12a3 3 0 00-3 3h6.75zM21 17.25a.75.75 0 00-1.5 0v-.25a3.75 3.75 0 00-3.75-3.75H8.25a3.75 3.75 0 00-3.75 3.75v.25a.75.75 0 00-1.5 0v-.25A5.25 5.25 0 018.25 12h7.5A5.25 5.25 0 0121 17.25z" clipRule="evenodd" />,
+    cog: <path fillRule="evenodd" d="M11.078 2.25c-.917 0-1.699.663-1.946 1.55l-.29 1.16a11.19 11.19 0 00-1.012.62l-1.095-.49a1.98 1.98 0 00-2.182.51L3.3 7.69a1.98 1.98 0 00-.01 2.41l.73 1.01a11.19 11.19 0 000 1.798l-.73 1.01a1.98 1.98 0 00.01 2.41l1.253 1.77a1.98 1.98 0 002.182.51l1.095-.49c.344.238.706.458 1.012.62l.29 1.16a1.98 1.98 0 001.946 1.55h1.844c.917 0 1.699-.663 1.946-1.55l.29-1.16c.306-.162.668-.382 1.012-.62l1.095.49a1.98 1.98 0 002.182-.51l1.253-1.77a1.98 1.98 0 00.01-2.41l-.73-1.01a11.19 11.19 0 000-1.798l.73-1.01a1.98 1.98 0 00-.01-2.41l-1.253-1.77a1.98 1.98 0 00-2.182-.51l-1.095.49a11.19 11.19 0 00-1.012-.62l-.29-1.16a1.98 1.98 0 00-1.946-1.55h-1.844zM12 8.25a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5z" clipRule="evenodd" />,
+    envelope: <path d="M3.75 5.25a1.5 1.5 0 00-1.5 1.5v10.5a1.5 1.5 0 001.5 1.5h16.5a1.5 1.5 0 001.5-1.5V6.75a1.5 1.5 0 00-1.5-1.5H3.75zM21 6.75a.75.75 0 00-.75-.75H3.75a.75.75 0 00-.75.75v.232l8.32 5.07a.75.75 0 00.86 0l8.32-5.07V6.75z" />,
+    exclamationTriangle: <path fillRule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 011.06 0L12 10.94l1.72-1.72a.75.75 0 111.06 1.06L13.06 12l1.72 1.72a.75.75 0 11-1.06 1.06L12 13.06l-1.72 1.72a.75.75 0 11-1.06-1.06L10.94 12l-1.72-1.72a.75.75 0 010-1.06z" clipRule="evenodd" />,
+};
+
+
+// --- UI COMPONENTS ---
+
+const Header = () => (
+  <header className="bg-white shadow-sm">
+    <div className="mx-auto max-w-screen-2xl px-4 sm:px-6 lg:px-8">
+      <div className="flex h-16 items-center justify-between">
+        <div className="flex items-center gap-4">
+          <img src="https://www.mozzaik365.com/wp-content/uploads/2023/08/logo-mozzaik365.svg" alt="Mozzaik365 Logo" className="h-8" />
+          <span className="text-xl font-semibold text-gray-700">Deployment Center</span>
+        </div>
+        <div className="flex items-center gap-4">
+          <button className="rounded-full bg-gray-100 p-2 text-gray-600 hover:bg-gray-200 hover:text-gray-700">
+            <Icon path={ICONS.bell} />
+          </button>
+          <div className="flex items-center gap-2">
+            <img alt="User" src="https://placehold.co/32x32/9333ea/ffffff?text=XB" className="h-8 w-8 rounded-full object-cover" />
+            <span className="text-sm font-medium text-gray-700">Xavier B.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+);
+
+const StatusBadge = ({ status }) => {
+  const statusStyles = {
+    'error': { text: 'Error', icon: ICONS.xCircle, bg: 'bg-red-100', text_color: 'text-red-700' },
+    'outdated': { text: 'Outdated', icon: ICONS.exclamationTriangle, bg: 'bg-orange-100', text_color: 'text-orange-700' },
+    'success': { text: 'Success', icon: ICONS.checkCircle, bg: 'bg-green-100', text_color: 'text-green-700' },
+    'up-to-date': { text: 'Up-to-date', icon: ICONS.checkCircle, bg: 'bg-green-100', text_color: 'text-green-700' },
+    'in-progress': { text: 'In Progress', icon: ICONS.arrowPath, bg: 'bg-blue-100', text_color: 'text-blue-700' },
+    'queued': { text: 'Queued', icon: ICONS.clock, bg: 'bg-gray-100', text_color: 'text-gray-700' },
+  };
+
+  const currentStatus = statusStyles[status] || statusStyles['queued'];
+
+  return (
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-xs font-medium ${currentStatus.bg} ${currentStatus.text_color}`}>
+      <Icon path={currentStatus.icon} className={`h-3 w-3 ${status === 'in-progress' ? 'animate-spin' : ''}`} />
+      {currentStatus.text}
+    </span>
+  );
+};
+
+const Modal = ({ show, onClose, title, children }) => {
+  if (!show) return null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50" onClick={onClose}>
+      <div className="relative w-full max-w-lg rounded-lg bg-white p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-400 hover:text-gray-600">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+        <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+        <div className="mt-4 text-sm text-gray-600">{children}</div>
+      </div>
+    </div>
+  );
+};
+
+const Dashboard = ({ clients, onSelectClient }) => {
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeFilter, setActiveFilter] = useState('all');
+  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'ascending' });
+
+  const getOverallStatus = (client) => {
+    const statuses = client.sites.flatMap(s => s.packages.map(p => p.status));
+    if (statuses.includes('error')) return 'error';
+    if (statuses.includes('in-progress')) return 'in-progress';
+    if (statuses.includes('outdated')) return 'outdated';
+    return 'up-to-date';
+  };
+  
+  const clientsWithStatus = clients.map(c => ({...c, overallStatus: getOverallStatus(c)}));
+
+  const sortedAndFilteredClients = useMemo(() => {
+    let sortableItems = [...clientsWithStatus];
+    
+    // Filter logic
+    sortableItems = sortableItems.filter(client => {
+        const matchesFilter = activeFilter === 'all' || client.overallStatus === activeFilter;
+        const matchesSearch = client.name.toLowerCase().includes(searchTerm.toLowerCase()) || client.tenantId.toLowerCase().includes(searchTerm.toLowerCase());
+        return matchesFilter && matchesSearch;
+    });
+
+    // Sort logic
+    if (sortConfig.key !== null) {
+      sortableItems.sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (a[sortConfig.key] > b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableItems;
+  }, [clientsWithStatus, searchTerm, activeFilter, sortConfig]);
+
+  const requestSort = (key) => {
+    let direction = 'ascending';
+    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
+  };
+
+  const filterTabs = [
+    { name: 'All', status: 'all' },
+    { name: 'Error', status: 'error' },
+    { name: 'Outdated', status: 'outdated' },
+    { name: 'In Progress', status: 'in-progress' },
+  ];
+
+  const SortableHeader = ({ columnKey, title }) => (
+    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">
+        <button onClick={() => requestSort(columnKey)} className="flex items-center gap-1">
+            {title}
+            <Icon path={ICONS.chevronUpDown} className="h-4 w-4" />
+        </button>
+    </th>
+  );
+
+  return (
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold text-gray-800">Client Dashboard</h1>
+      <div className="overflow-hidden rounded-lg bg-white shadow">
+        <div className="p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="border-b border-gray-200 sm:border-b-0">
+              <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                {filterTabs.map(tab => (
+                  <button
+                    key={tab.name}
+                    onClick={() => setActiveFilter(tab.status)}
+                    className={`whitespace-nowrap border-b-2 py-3 px-1 text-sm font-medium ${
+                      activeFilter === tab.status
+                        ? 'border-indigo-500 text-indigo-600'
+                        : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'
+                    }`}
+                  >
+                    {tab.name}
+                  </button>
+                ))}
+              </nav>
+            </div>
+            <div className="relative">
+              <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                <Icon path={ICONS.search} className="h-5 w-5 text-gray-400" />
+              </div>
+              <input
+                type="text"
+                placeholder="Search clients..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="block w-full rounded-md border-gray-300 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+              />
+            </div>
+          </div>
+        </div>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200">
+            <thead className="bg-gray-50">
+              <tr>
+                <SortableHeader columnKey="name" title="Client" />
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Tenant ID</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Sites</th>
+                <th className="relative px-6 py-3"><span className="sr-only">View</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200 bg-white">
+              {sortedAndFilteredClients.map(client => (
+                <tr key={client.id} className="hover:bg-gray-50">
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <div className="text-sm font-medium text-gray-900">{client.name}</div>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <div className="text-sm text-gray-500">{client.tenantId}</div>
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4">
+                    <StatusBadge status={client.overallStatus} />
+                  </td>
+                  <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{client.sites.length}</td>
+                  <td className="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                    <button onClick={() => onSelectClient(client)} className="text-indigo-600 hover:text-indigo-900">View Details</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {sortedAndFilteredClients.length === 0 && (
+            <div className="p-6 text-center text-sm text-gray-500">
+                No clients match the current filter.
+            </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+
+const ClientDetail = ({ client, onBack, updateClientData }) => {
+    const [activeTab, setActiveTab] = useState('deployments');
+    const [modalInfo, setModalInfo] = useState({ show: false, title: '', content: null });
+    const [siteSearchTerm, setSiteSearchTerm] = useState('');
+    const [processingPackage, setProcessingPackage] = useState(null); // format: {siteId, packageId}
+
+    const showModal = (title, content) => setModalInfo({ show: true, title, content });
+    const hideModal = () => setModalInfo({ show: false, title: '', content: null });
+    
+    const handleRetry = (siteId, packageId) => {
+        setProcessingPackage({ siteId, packageId });
+        // Simulate API call
+        setTimeout(() => {
+            updateClientData(client.id, siteId, packageId, { status: 'success', installedVersion: '2.6.0' });
+            setProcessingPackage(null);
+        }, 2000);
+    };
+
+    const isStale = (dateString) => {
+        const date = new Date(dateString);
+        const sixMonthsAgo = new Date();
+        sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
+        return date < sixMonthsAgo;
+    };
+    
+    const renderErrorModalContent = (error) => (
+        <div>
+            <p className="font-semibold text-gray-800">Error Code:</p>
+            <p className="mb-3 font-mono text-sm bg-gray-100 p-2 rounded">{error.code}</p>
+            <p className="font-semibold text-gray-800">Details:</p>
+            <p className="mb-3">{error.message}</p>
+            <p className="font-semibold text-green-800">Recommended Action:</p>
+            <p className="text-green-700">{error.resolution}</p>
+            <div className="mt-6 border-t pt-4">
+                <button className="inline-flex w-full items-center justify-center gap-2 rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                    <Icon path={ICONS.envelope} className="h-4 w-4" /> Notify Contact by Email
+                </button>
+            </div>
+        </div>
+    );
+
+    const SiteDeployments = ({ site }) => {
+        const [isOpen, setIsOpen] = useState(true);
+
+        return (
+            <div className="overflow-hidden rounded-lg border border-gray-200">
+                <button onClick={() => setIsOpen(!isOpen)} className="flex w-full items-center justify-between bg-gray-50 px-4 py-3 text-left text-sm font-medium text-gray-700 hover:bg-gray-100">
+                    <div className="flex items-center gap-3">
+                        <Icon path={ICONS.server} className="h-5 w-5 text-gray-500" />
+                        <span>{site.name}</span>
+                        <span className="text-xs text-gray-400">{site.url}</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                        <StatusBadge status={site.packages.some(p => p.status === 'error') ? 'error' : 'up-to-date'} />
+                        <Icon path={ICONS.chevronDown} className={`h-5 w-5 transform transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    </div>
+                </button>
+                {isOpen && (
+                    <div className="overflow-x-auto border-t border-gray-200">
+                        <table className="min-w-full divide-y divide-gray-200">
+                            <thead className="bg-gray-50">
+                                <tr>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Status</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Package</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Installed Version</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Latest Version</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Last Deployed</th>
+                                    <th className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-200 bg-white">
+                                {site.packages.map(pkg => {
+                                    const isProcessing = processingPackage?.siteId === site.id && processingPackage?.packageId === pkg.id;
+                                    const currentStatus = isProcessing ? 'in-progress' : pkg.status;
+
+                                    return (
+                                    <tr key={pkg.id}>
+                                        <td className="whitespace-nowrap px-6 py-4"><StatusBadge status={currentStatus} /></td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">{pkg.title}</td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{pkg.installedVersion}</td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{pkg.latestVersion}</td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm text-gray-500">
+                                            <div className="flex items-center gap-2">
+                                                {pkg.lastDeployed.split('T')[0]}
+                                                {isStale(pkg.lastDeployed) && <Icon path={ICONS.exclamationTriangle} className="h-4 w-4 text-yellow-500" title="This package has not been deployed in over 6 months." />}
+                                            </div>
+                                        </td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
+                                            <div className="flex items-center gap-3">
+                                                {currentStatus === 'error' && (
+                                                    <>
+                                                        <button onClick={() => handleRetry(site.id, pkg.id)} disabled={isProcessing} className="flex items-center gap-1 text-indigo-600 hover:text-indigo-900 disabled:cursor-not-allowed disabled:text-gray-400">
+                                                            <Icon path={ICONS.arrowPath} className={`h-4 w-4 ${isProcessing ? 'animate-spin' : ''}`} /> Retry
+                                                        </button>
+                                                        <button onClick={() => showModal('Deployment Error Details', renderErrorModalContent(pkg.error))} className="flex items-center gap-1 text-gray-500 hover:text-gray-700">
+                                                            <Icon path={ICONS.infoCircle} className="h-4 w-4" /> Details
+                                                        </button>
+                                                    </>
+                                                )}
+                                                {currentStatus === 'outdated' && (
+                                                    <button className="flex items-center gap-1 text-indigo-600 hover:text-indigo-900">
+                                                        <Icon path={ICONS.arrowPath} className="h-4 w-4" /> Update
+                                                    </button>
+                                                )}
+                                                <button className="flex items-center gap-1 text-gray-500 hover:text-gray-700"><Icon path={ICONS.download} className="h-4 w-4" /> Download</button>
+                                                <button className="flex items-center gap-1 text-red-600 hover:text-red-800"><Icon path={ICONS.trash} className="h-4 w-4" /> Remove</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                )})}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
+            </div>
+        );
+    };
+    
+    const filteredSites = client.sites.filter(site => 
+        site.name.toLowerCase().includes(siteSearchTerm.toLowerCase()) ||
+        site.url.toLowerCase().includes(siteSearchTerm.toLowerCase())
+    );
+    
+    return (
+        <div className="space-y-6">
+            <Modal show={modalInfo.show} onClose={hideModal} title={modalInfo.title} children={modalInfo.content} />
+            <div>
+                <button onClick={onBack} className="mb-4 text-sm font-medium text-indigo-600 hover:text-indigo-800">
+                    &larr; Back to Dashboard
+                </button>
+                <div className="rounded-lg bg-white p-6 shadow">
+                    <h1 className="text-2xl font-bold text-gray-800">{client.name}</h1>
+                    <p className="text-sm text-gray-500">{client.tenantId}</p>
+                </div>
+            </div>
+
+            <div>
+                <div className="border-b border-gray-200">
+                    <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                        <button onClick={() => setActiveTab('deployments')} className={`whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium ${activeTab === 'deployments' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}`}>Deployments</button>
+                        <button onClick={() => setActiveTab('products')} className={`whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium ${activeTab === 'products' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}`}>Licensed Products</button>
+                        <button onClick={() => setActiveTab('contacts')} className={`whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium ${activeTab === 'contacts' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}`}>Contacts</button>
+                        <button onClick={() => setActiveTab('config')} className={`whitespace-nowrap border-b-2 py-4 px-1 text-sm font-medium ${activeTab === 'config' ? 'border-indigo-500 text-indigo-600' : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700'}`}>Configuration</button>
+                    </nav>
+                </div>
+
+                <div className="mt-6">
+                    {activeTab === 'deployments' && (
+                        <div className="space-y-4">
+                            <div className="relative">
+                                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
+                                    <Icon path={ICONS.search} className="h-5 w-5 text-gray-400" />
+                                </div>
+                                <input
+                                    type="text"
+                                    placeholder="Search sites by name or URL..."
+                                    value={siteSearchTerm}
+                                    onChange={(e) => setSiteSearchTerm(e.target.value)}
+                                    className="block w-full max-w-sm rounded-md border-gray-300 pl-10 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                                />
+                            </div>
+                            {filteredSites.map(site => <SiteDeployments key={site.id} site={site} />)}
+                        </div>
+                    )}
+                    {activeTab === 'products' && (
+                        <div className="rounded-lg bg-white p-6 shadow">
+                             <h2 className="text-lg font-semibold text-gray-900">Licensed Products</h2>
+                             <p className="mt-1 text-sm text-gray-500">This is a read-only view of all available products and the client's current licenses.</p>
+                             <ul className="mt-4 divide-y divide-gray-200">
+                                {allProducts.map(product => (
+                                    <li key={product.id} className="flex items-center justify-between py-4">
+                                        <div>
+                                            <p className="font-medium text-gray-900">{product.name}</p>
+                                            <p className="text-sm text-gray-500">{product.description}</p>
+                                        </div>
+                                        <label className="relative inline-flex cursor-not-allowed items-center">
+                                            <input type="checkbox" checked={client.licensedProducts.includes(product.id)} disabled className="peer sr-only" />
+                                            <div className="peer h-6 w-11 rounded-full bg-gray-200 after:absolute after:top-[2px] after:left-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300"></div>
+                                        </label>
+                                    </li>
+                                ))}
+                             </ul>
+                        </div>
+                    )}
+                     {activeTab === 'contacts' && (
+                        <div className="rounded-lg bg-white p-6 shadow">
+                            <div className="flex items-center justify-between">
+                                <div>
+                                    <h2 className="text-lg font-semibold text-gray-900">Notification Contacts</h2>
+                                    <p className="mt-1 text-sm text-gray-500">These contacts will be notified of deployment failures.</p>
+                                </div>
+                                <button className="inline-flex items-center gap-2 rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
+                                    <Icon path={ICONS.plus} className="h-4 w-4" /> Add Contact
+                                </button>
+                            </div>
+                             <ul className="mt-4 divide-y divide-gray-200">
+                                {client.contacts.map(contact => (
+                                    <li key={contact.id} className="flex items-center justify-between py-4">
+                                        <div className="flex items-center gap-3">
+                                            <Icon path={ICONS.users} className="h-5 w-5 text-gray-400" />
+                                            <div>
+                                                <p className="font-medium text-gray-900">{contact.name}</p>
+                                                <p className="text-sm text-gray-500">{contact.email}</p>
+                                            </div>
+                                        </div>
+                                        <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-medium text-gray-600">{contact.role}</span>
+                                    </li>
+                                ))}
+                             </ul>
+                        </div>
+                    )}
+                    {activeTab === 'config' && (
+                        <div className="rounded-lg bg-white p-6 shadow">
+                            <h2 className="text-lg font-semibold text-gray-900">Deployment Configuration</h2>
+                            <p className="mt-1 text-sm text-gray-500">Core variables for this client's deployment.</p>
+                            <dl className="mt-4 divide-y divide-gray-200">
+                                <div className="flex justify-between py-3 text-sm">
+                                    <dt className="font-medium text-gray-500">Tenant Name</dt>
+                                    <dd className="text-gray-900 font-mono">{client.config.tenantName}</dd>
+                                </div>
+                                <div className="flex justify-between items-center py-3 text-sm">
+                                    <dt className="font-medium text-gray-500">Deployments Active</dt>
+                                    <dd>
+                                        <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${client.config.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                                            {client.config.isActive ? 'Yes' : 'No'}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div className="py-3 text-sm">
+                                    <dt className="font-medium text-gray-500 mb-2">Deployment Sites (App Catalogs)</dt>
+                                    <dd className="text-gray-900 font-mono bg-gray-50 p-3 rounded-md text-xs space-y-1">
+                                        {client.sites.map(s => <div key={s.id}>{s.url}</div>)}
+                                    </dd>
+                                </div>
+                            </dl>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+
+export default function App() {
+  const [clients, setClients] = useState(initialClientsData);
+  const [view, setView] = useState('dashboard'); // 'dashboard' or 'clientDetail'
+  const [selectedClient, setSelectedClient] = useState(null);
+
+  const handleSelectClient = (client) => {
+    setSelectedClient(client);
+    setView('clientDetail');
+  };
+
+  const handleBackToDashboard = () => {
+    setSelectedClient(null);
+    setView('dashboard');
+  };
+
+  const updateClientData = (clientId, siteId, packageId, newPackageData) => {
+    setClients(prevClients => {
+        return prevClients.map(client => {
+            if (client.id === clientId) {
+                const newSites = client.sites.map(site => {
+                    if (site.id === siteId) {
+                        const newPackages = site.packages.map(pkg => {
+                            if (pkg.id === packageId) {
+                                return { ...pkg, ...newPackageData };
+                            }
+                            return pkg;
+                        });
+                        return { ...site, packages: newPackages };
+                    }
+                    return site;
+                });
+                return { ...client, sites: newSites };
+            }
+            return client;
+        });
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 font-sans">
+      <Header />
+      <main className="mx-auto max-w-screen-2xl p-4 sm:p-6 lg:p-8">
+        {view === 'dashboard' ? (
+          <Dashboard clients={clients} onSelectClient={handleSelectClient} />
+        ) : (
+          <ClientDetail client={selectedClient} onBack={handleBackToDashboard} updateClientData={updateClientData} />
+        )}
+      </main>
+    </div>
+  );
+}

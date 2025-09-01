@@ -1,65 +1,73 @@
-import { Badge, HStack, Spinner } from "@chakra-ui/react";
-import { CheckCircle, XCircle, Clock, AlertTriangle, RefreshCw } from "lucide-react";
+import { Box, Text } from "@chakra-ui/react";
+import { CheckCircle, XCircle, Clock, RefreshCw, AlertTriangle } from "lucide-react";
 
 interface StatusBadgeProps {
-  status: string;
+  status: 'error' | 'outdated' | 'success' | 'up-to-date' | 'in-progress' | 'queued';
 }
 
 export const StatusBadge = ({ status }: StatusBadgeProps) => {
-  const getStatusProps = (status: string) => {
-    switch (status) {
-      case 'success':
-        return { 
-          colorScheme: 'green', 
-          children: 'Success',
-          icon: <CheckCircle size={12} />
-        };
-      case 'error':
-        return { 
-          colorScheme: 'red', 
-          children: 'Error',
-          icon: <XCircle size={12} />
-        };
-      case 'in-progress':
-        return { 
-          colorScheme: 'blue', 
-          children: 'In Progress',
-          icon: <Spinner size="xs" />
-        };
-      case 'queued':
-        return { 
-          colorScheme: 'orange', 
-          children: 'Queued',
-          icon: <Clock size={12} />
-        };
-      case 'outdated':
-        return { 
-          colorScheme: 'yellow', 
-          children: 'Outdated',
-          icon: <AlertTriangle size={12} />
-        };
-      default:
-        return { 
-          colorScheme: 'gray', 
-          children: 'Unknown',
-          icon: null
-        };
-    }
+  const statusStyles = {
+    'error': { 
+      text: 'Error', 
+      icon: XCircle, 
+      bg: 'red.100', 
+      textColor: 'red.700' 
+    },
+    'outdated': { 
+      text: 'Outdated', 
+      icon: AlertTriangle, 
+      bg: 'orange.100', 
+      textColor: 'orange.700' 
+    },
+    'success': { 
+      text: 'Success', 
+      icon: CheckCircle, 
+      bg: 'green.100', 
+      textColor: 'green.700' 
+    },
+    'up-to-date': { 
+      text: 'Up-to-date', 
+      icon: CheckCircle, 
+      bg: 'green.100', 
+      textColor: 'green.700' 
+    },
+    'in-progress': { 
+      text: 'In Progress', 
+      icon: RefreshCw, 
+      bg: 'blue.100', 
+      textColor: 'blue.700' 
+    },
+    'queued': { 
+      text: 'Queued', 
+      icon: Clock, 
+      bg: 'gray.100', 
+      textColor: 'gray.700' 
+    },
   };
 
-  const { colorScheme, children, icon } = getStatusProps(status);
+  const currentStatus = statusStyles[status] || statusStyles['queued'];
+  const IconComponent = currentStatus.icon;
 
   return (
-    <Badge 
-      variant="subtle" 
-      colorScheme={colorScheme}
-      display="flex"
+    <Box
+      display="inline-flex"
       alignItems="center"
-      gap="1"
-      data-testid={`status-${status}`}
+      gap="1.5"
+      bg={currentStatus.bg}
+      color={currentStatus.textColor}
+      px="2"
+      py="1"
+      rounded="full"
+      fontSize="xs"
+      fontWeight="medium"
     >
-      {icon}
-      {children}
-    </Badge>
+      <IconComponent 
+        size={12} 
+        style={{ 
+          animation: status === 'in-progress' ? 'spin 1s linear infinite' : 'none' 
+        }} 
+      />
+      <Text>{currentStatus.text}</Text>
+    </Box>
   );
 };
