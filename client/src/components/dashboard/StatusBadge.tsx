@@ -1,8 +1,10 @@
 import { Box, Text } from "@chakra-ui/react";
 import { CheckCircle, XCircle, Clock, RefreshCw, AlertTriangle } from "lucide-react";
 
+import type { OverallStatus } from "../../hooks/useClientDashboardLogic";
+
 interface StatusBadgeProps {
-  status: 'error' | 'outdated' | 'success' | 'up-to-date' | 'in-progress' | 'queued';
+  status: OverallStatus;
 }
 
 export const StatusBadge = ({ status }: StatusBadgeProps) => {

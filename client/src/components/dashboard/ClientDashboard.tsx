@@ -1,4 +1,3 @@
-import { useState, useMemo } from 'react';
 import { 
   Box, 
   Flex, 
@@ -9,6 +8,7 @@ import {
 } from "@chakra-ui/react";
 import { Search, ChevronsUpDown, Plus } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
+import { useClientDashboardLogic } from "../../hooks/useClientDashboardLogic";
 import type { ClientWithSites } from "@shared/schema";
 
 interface ClientDashboardProps {
@@ -17,81 +17,43 @@ interface ClientDashboardProps {
   onAddClient: () => void;
 }
 
+// SortableHeader component moved outside to avoid re-declaration
+const SortableHeader = ({ 
+  columnKey, 
+  title, 
+  onSort 
+}: { 
+  columnKey: string; 
+  title: string; 
+  onSort: (key: string) => void;
+}) => (
+  <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+    <Button 
+      variant="ghost" 
+      size="xs" 
+      p="0"
+      fontWeight="medium"
+      onClick={() => onSort(columnKey)} 
+      display="flex"
+      alignItems="center"
+      gap="1"
+    >
+      {title}
+      <ChevronsUpDown size={16} />
+    </Button>
+  </Box>
+);
+
 export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: ClientDashboardProps) => {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [activeFilter, setActiveFilter] = useState('all');
-  const [sortConfig, setSortConfig] = useState({ key: 'name', direction: 'ascending' });
-
-  const getOverallStatus = (client: ClientWithSites) => {
-    const statuses = client.sites.flatMap(s => s.packages.map(p => p.status));
-    if (statuses.includes('error')) return 'error';
-    if (statuses.includes('in-progress')) return 'in-progress';
-    if (statuses.includes('outdated')) return 'outdated';
-    return 'up-to-date';
-  };
-  
-  const clientsWithStatus = clients.map(c => ({...c, overallStatus: getOverallStatus(c)}));
-
-  const sortedAndFilteredClients = useMemo(() => {
-    let sortableItems = [...clientsWithStatus];
-    
-    // Filter logic
-    sortableItems = sortableItems.filter(client => {
-        const matchesFilter = activeFilter === 'all' || client.overallStatus === activeFilter;
-        const matchesSearch = client.name.toLowerCase().includes(searchTerm.toLowerCase()) || client.tenantId.toLowerCase().includes(searchTerm.toLowerCase());
-        return matchesFilter && matchesSearch;
-    });
-
-    // Sort logic
-    if (sortConfig.key !== null) {
-      sortableItems.sort((a, b) => {
-        const aValue = sortConfig.key === 'name' ? a.name : a.tenantId;
-        const bValue = sortConfig.key === 'name' ? b.name : b.tenantId;
-        
-        if (aValue < bValue) {
-          return sortConfig.direction === 'ascending' ? -1 : 1;
-        }
-        if (aValue > bValue) {
-          return sortConfig.direction === 'ascending' ? 1 : -1;
-        }
-        return 0;
-      });
-    }
-    return sortableItems;
-  }, [clientsWithStatus, searchTerm, activeFilter, sortConfig]);
-
-  const requestSort = (key: string) => {
-    let direction = 'ascending';
-    if (sortConfig.key === key && sortConfig.direction === 'ascending') {
-      direction = 'descending';
-    }
-    setSortConfig({ key, direction });
-  };
-
-  const filterTabs = [
-    { name: 'All', status: 'all' },
-    { name: 'Error', status: 'error' },
-    { name: 'Outdated', status: 'outdated' },
-    { name: 'In Progress', status: 'in-progress' },
-  ];
-
-  const SortableHeader = ({ columnKey, title }: { columnKey: string, title: string }) => (
-    <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
-      <Button 
-        variant="ghost" 
-        size="xs" 
-        p="0"
-        fontWeight="medium"
-        onClick={() => requestSort(columnKey)} 
-        display="flex"
-        alignItems="center"
-        gap="1"
-      >
-        {title}
-        <ChevronsUpDown size={16} />
-      </Button>
-    </Box>
-  );
+  const {
+    searchTerm,
+    setSearchTerm,
+    activeFilter,
+    setActiveFilter,
+    sortedAndFilteredClients,
+    requestSort,
+    filterTabs,
+  } = useClientDashboardLogic(clients);
 
   return (
     <Container maxW="screen.2xl" py="6">
@@ -129,7 +91,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
             </Box>
             
             <Flex align="center" gap="4">
-              <Box position="relative">
+              <Box position="relative" maxW="sm">
                 <Search 
                   size={20} 
                   style={{
@@ -146,7 +108,6 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   pl="10"
-                  maxW="sm"
                   borderColor="gray.300"
                   _focus={{
                     borderColor: 'indigo.500',
@@ -174,7 +135,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
           <Box as="table" w="full">
             <Box as="thead" bg="gray.50">
               <Box as="tr">
-                <SortableHeader columnKey="name" title="Client" />
+                <SortableHeader columnKey="name" title="Client" onSort={requestSort} />
                 <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Tenant ID
                 </Box>
@@ -203,7 +164,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     </Text>
                   </Box>
                   <Box as="td" whiteSpace="nowrap" px="6" py="4">
-                    <StatusBadge status={client.overallStatus as any} />
+                    <StatusBadge status={client.overallStatus} />
                   </Box>
                   <Box as="td" whiteSpace="nowrap" px="6" py="4">
                     <Text fontSize="sm" color="gray.500">
@@ -212,7 +173,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                   </Box>
                   <Box as="td" whiteSpace="nowrap" textAlign="right" px="6" py="4">
                     <Button
-                      variant="plain"
+                      variant="ghost"
                       size="sm"
                       color="indigo.600"
                       _hover={{ color: 'indigo.900' }}
