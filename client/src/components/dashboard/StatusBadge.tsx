@@ -8,7 +8,7 @@ interface StatusBadgeProps {
 }
 
 export const StatusBadge = ({ status }: StatusBadgeProps) => {
-  const statusStyles = {
+  const statusStyles: Record<OverallStatus, { text: string; icon: typeof CheckCircle; bg: string; textColor: string }> = {
     'error': { 
       text: 'Error', 
       icon: XCircle, 
@@ -20,12 +20,6 @@ export const StatusBadge = ({ status }: StatusBadgeProps) => {
       icon: AlertTriangle, 
       bg: 'orange.100', 
       textColor: 'orange.700' 
-    },
-    'success': { 
-      text: 'Success', 
-      icon: CheckCircle, 
-      bg: 'green.100', 
-      textColor: 'green.700' 
     },
     'up-to-date': { 
       text: 'Up-to-date', 
@@ -39,15 +33,9 @@ export const StatusBadge = ({ status }: StatusBadgeProps) => {
       bg: 'blue.100', 
       textColor: 'blue.700' 
     },
-    'queued': { 
-      text: 'Queued', 
-      icon: Clock, 
-      bg: 'gray.100', 
-      textColor: 'gray.700' 
-    },
   };
 
-  const currentStatus = statusStyles[status] || statusStyles['queued'];
+  const currentStatus = statusStyles[status];
   const IconComponent = currentStatus.icon;
 
   return (

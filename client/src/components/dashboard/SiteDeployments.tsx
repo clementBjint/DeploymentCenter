@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { 
   Box, 
   Flex, 
@@ -7,6 +6,8 @@ import {
 } from "@chakra-ui/react";
 import { Server, ChevronDown, RotateCcw, Info, Download, Trash2, AlertTriangle } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
+import { useSiteDeploymentsLogic } from "../../hooks/useSiteDeploymentsLogic";
+import type { OverallStatus } from "../../hooks/useClientDashboardLogic";
 import type { SiteWithPackages, Package } from "@shared/schema";
 
 interface SiteDeploymentsProps {
@@ -17,28 +18,18 @@ interface SiteDeploymentsProps {
 }
 
 export const SiteDeployments = ({ site, onRetry, onViewError, processingPackage }: SiteDeploymentsProps) => {
-  const [isOpen, setIsOpen] = useState(true);
-
-  const getSiteStatus = (packages: Package[]) => {
-    if (packages.some(p => p.status === 'error')) return 'error';
-    return 'up-to-date';
-  };
-
-  const isStale = (dateString: string) => {
-    const date = new Date(dateString);
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6);
-    return date < sixMonthsAgo;
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toISOString().split('T')[0];
-  };
+  const {
+    isOpen,
+    getSiteStatus,
+    isStale,
+    formatDate,
+    toggleExpanded,
+  } = useSiteDeploymentsLogic();
 
   return (
     <Box overflow="hidden" rounded="lg" border="1px" borderColor="gray.200">
       <Button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={toggleExpanded}
         w="full"
         justifyContent="space-between"
         bg="gray.50"
@@ -60,7 +51,7 @@ export const SiteDeployments = ({ site, onRetry, onViewError, processingPackage 
         </Flex>
         
         <Flex align="center" gap="4">
-          <StatusBadge status={getSiteStatus(site.packages) as any} />
+          <StatusBadge status={getSiteStatus(site.packages)} />
           <ChevronDown 
             size={20} 
             style={{
@@ -99,12 +90,12 @@ export const SiteDeployments = ({ site, onRetry, onViewError, processingPackage 
             <Box as="tbody" bg="white">
               {site.packages.map(pkg => {
                 const isProcessing = processingPackage?.siteId === site.id && processingPackage?.packageId === pkg.id;
-                const currentStatus = isProcessing ? 'in-progress' : pkg.status;
+                const currentStatus = isProcessing ? 'in-progress' as const : pkg.status as OverallStatus;
 
                 return (
                   <Box as="tr" key={pkg.id}>
                     <Box as="td" whiteSpace="nowrap" px="6" py="4">
-                      <StatusBadge status={currentStatus as any} />
+                      <StatusBadge status={currentStatus} />
                     </Box>
                     <Box as="td" whiteSpace="nowrap" px="6" py="4">
                       <Text fontSize="sm" fontWeight="medium" color="gray.900">

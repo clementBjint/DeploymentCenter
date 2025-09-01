@@ -1,17 +1,17 @@
-import { useState } from 'react';
 import { 
   Box, 
   Flex, 
   Text, 
   Button, 
   Input,
-  Container,
-  Grid
+  Container
 } from "@chakra-ui/react";
 import { ArrowLeft, Search } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
 import { ErrorModal } from "./ErrorModal";
-import type { ClientWithSites, Package, PackageError } from "@shared/schema";
+import { ReadOnlyToggleSwitch } from "./ReadOnlyToggleSwitch";
+import { useClientDetailLogic } from "../../hooks/useClientDetailLogic";
+import type { ClientWithSites } from "@shared/schema";
 
 interface ClientDetailProps {
   client: ClientWithSites;
@@ -19,85 +19,31 @@ interface ClientDetailProps {
   updateClientData?: (clientId: string, siteId: string, packageId: string, newPackageData: any) => void;
 }
 
-interface SelectedError {
-  error: PackageError;
-  packageInfo: Package;
-  client: ClientWithSites;
-  site: any;
-}
-
 export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailProps) => {
-  const [activeTab, setActiveTab] = useState('deployments');
-  const [siteSearchTerm, setSiteSearchTerm] = useState('');
-  const [selectedError, setSelectedError] = useState<SelectedError | null>(null);
-  const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
-  const [processingPackage, setProcessingPackage] = useState<{siteId: string, packageId: string} | null>(null);
-  
-  // Available products - simple list for read-only view
-  const availableProducts = [
-    { id: 'prod_webparts', name: 'WebParts Package', licensed: client.licensedProducts.includes('prod_webparts') },
-    { id: 'prod_newsletters', name: 'Newsletter Templates', licensed: client.licensedProducts.includes('prod_newsletters') },
-    { id: 'prod_translators', name: 'Translation Tools', licensed: client.licensedProducts.includes('prod_translators') },
-    { id: 'prod_analytics', name: 'Advanced Analytics', licensed: client.licensedProducts.includes('prod_analytics') },
-    { id: 'prod_workflow', name: 'Workflow Automation', licensed: client.licensedProducts.includes('prod_workflow') },
-    { id: 'prod_security', name: 'Security Suite', licensed: client.licensedProducts.includes('prod_security') }
-  ];
+  const {
+    // State
+    activeTab,
+    siteSearchTerm,
+    selectedError,
+    isErrorModalOpen,
+    processingPackage,
+    
+    // Computed values
+    availableProducts,
+    filteredSites,
+    tabs,
+    
+    // Actions
+    setActiveTab,
+    setSiteSearchTerm,
+    handleRetry: handleRetryBase,
+    handleViewError,
+    closeErrorModal,
+  } = useClientDetailLogic(client);
 
   const handleRetry = (siteId: string, packageId: string) => {
-    setProcessingPackage({ siteId, packageId });
-    // Simulate API call
-    setTimeout(() => {
-      if (updateClientData) {
-        updateClientData(client.id, siteId, packageId, { 
-          status: 'success', 
-          installedVersion: '2.6.0' 
-        });
-      }
-      setProcessingPackage(null);
-    }, 2000);
+    handleRetryBase(siteId, packageId, updateClientData);
   };
-
-  const handleViewError = (pkg: Package, site: any) => {
-    if (pkg.error) {
-      setSelectedError({ error: pkg.error, packageInfo: pkg, client, site });
-      setIsErrorModalOpen(true);
-    }
-  };
-
-  // Read-only Toggle Switch Component
-  const ReadOnlyToggleSwitch = ({ isChecked, testId }: { isChecked: boolean; testId?: string }) => (
-    <Box
-      bg={isChecked ? 'indigo.500' : 'gray.300'}
-      position="relative"
-      w="12"
-      h="6"
-      rounded="full"
-      p="1"
-      data-testid={testId}
-    >
-      <Box
-        w="4"
-        h="4"
-        bg="white"
-        rounded="full"
-        shadow="md"
-        transform={isChecked ? 'translateX(24px)' : 'translateX(0px)'}
-        transition="transform 0.2s"
-      />
-    </Box>
-  );
-
-  const filteredSites = client.sites.filter(site => 
-    site.name.toLowerCase().includes(siteSearchTerm.toLowerCase()) ||
-    site.url.toLowerCase().includes(siteSearchTerm.toLowerCase())
-  );
-
-  const tabs = [
-    { key: 'deployments', label: 'Deployments' },
-    { key: 'products', label: 'Licensed Products' },
-    { key: 'contacts', label: 'Contacts' },
-    { key: 'config', label: 'Configuration' },
-  ];
 
   return (
     <Container maxW="screen.2xl" py="6">
@@ -337,7 +283,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
 
       <ErrorModal
         isOpen={isErrorModalOpen}
-        onClose={() => setIsErrorModalOpen(false)}
+        onClose={closeErrorModal}
         error={selectedError?.error || null}
         packageInfo={selectedError?.packageInfo || null}
       />

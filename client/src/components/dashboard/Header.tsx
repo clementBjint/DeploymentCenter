@@ -1,47 +1,119 @@
 import { Box, Flex, Text, Button, Image } from "@chakra-ui/react";
 import { Bell } from "lucide-react";
+import { useHeaderLogic } from "../../hooks/useHeaderLogic";
 
-export const Header = () => (
-  <Box as="header" bg="white" shadow="sm">
-    <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
-      <Flex h="16" align="center" justify="space-between">
-        <Flex align="center" gap="4">
-          <Image 
-            src="https://www.mozzaik365.com/wp-content/uploads/2023/08/logo-mozzaik365.svg" 
-            alt="Mozzaik365 Logo" 
-            h="8" 
-          />
-          <Text fontSize="xl" fontWeight="semibold" color="gray.700">
-            Deployment Center
-          </Text>
-        </Flex>
-        <Flex align="center" gap="4">
-          <Button
-            rounded="full"
-            bg="gray.100"
-            color="gray.600"
-            p="2"
-            minW="auto"
-            h="auto"
-            _hover={{ bg: "gray.200", color: "gray.700" }}
-          >
-            <Bell size={24} />
-          </Button>
-          <Flex align="center" gap="2">
+interface HeaderProps {
+  appTitle?: string;
+  logoSrc?: string;
+  logoAlt?: string;
+}
+
+// NotificationBadge component extracted and moved outside
+const NotificationBadge = ({ count, onClick }: { count: number; onClick?: () => void }) => (
+  <Button
+    rounded="full"
+    bg="gray.100"
+    color="gray.600"
+    p="2"
+    minW="auto"
+    h="auto"
+    position="relative"
+    _hover={{ bg: "gray.200", color: "gray.700" }}
+    onClick={onClick}
+    aria-label={`Notifications ${count > 0 ? `(${count})` : ''}`}
+  >
+    <Bell size={24} />
+    {count > 0 && (
+      <Box
+        position="absolute"
+        top="-1"
+        right="-1"
+        bg="red.500"
+        color="white"
+        rounded="full"
+        fontSize="xs"
+        fontWeight="bold"
+        minW="5"
+        h="5"
+        display="flex"
+        alignItems="center"
+        justifyContent="center"
+      >
+        {count > 99 ? '99+' : count}
+      </Box>
+    )}
+  </Button>
+);
+
+// UserProfile component extracted and moved outside
+const UserProfile = ({ user, onProfileClick }: { user: { name: string; avatar?: string; initials: string }; onProfileClick?: () => void }) => (
+  <Flex 
+    align="center" 
+    gap="2" 
+    cursor="pointer" 
+    p="1" 
+    rounded="md" 
+    _hover={{ bg: "gray.50" }}
+    onClick={onProfileClick}
+  >
+    <Image 
+      alt={`${user.name} avatar`}
+      src={user.avatar || `https://placehold.co/32x32/9333ea/ffffff?text=${encodeURIComponent(user.initials)}`}
+      w="8" 
+      h="8" 
+      rounded="full" 
+      objectFit="cover"
+    />
+    <Text fontSize="sm" fontWeight="medium" color="gray.700">
+      {user.name}
+    </Text>
+  </Flex>
+);
+
+export const Header = ({ 
+  appTitle = "Deployment Center",
+  logoSrc = "https://www.mozzaik365.com/wp-content/uploads/2023/08/logo-mozzaik365.svg",
+  logoAlt = "Mozzaik365 Logo"
+}: HeaderProps = {}) => {
+  const { currentUser, notificationCount } = useHeaderLogic();
+
+  const handleNotificationClick = () => {
+    // In a real app, this would open notifications panel
+    console.log('Opening notifications...');
+  };
+
+  const handleProfileClick = () => {
+    // In a real app, this would open user profile menu
+    console.log('Opening user profile...');
+  };
+
+  return (
+    <Box as="header" bg="white" shadow="sm">
+      <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
+        <Flex h="16" align="center" justify="space-between">
+          <Flex align="center" gap="4">
             <Image 
-              alt="User" 
-              src="https://placehold.co/32x32/9333ea/ffffff?text=XB" 
-              w="8" 
-              h="8" 
-              rounded="full" 
-              objectFit="cover" 
+              src={logoSrc}
+              alt={logoAlt}
+              h="8"
             />
-            <Text fontSize="sm" fontWeight="medium" color="gray.700">
-              Xavier B.
+            <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+              {appTitle}
             </Text>
           </Flex>
+          
+          <Flex align="center" gap="4">
+            <NotificationBadge 
+              count={notificationCount} 
+              onClick={handleNotificationClick}
+            />
+            <UserProfile 
+              user={currentUser} 
+              onProfileClick={handleProfileClick}
+            />
+          </Flex>
         </Flex>
-      </Flex>
+      </Box>
     </Box>
-  </Box>
-);
+  );
+};
