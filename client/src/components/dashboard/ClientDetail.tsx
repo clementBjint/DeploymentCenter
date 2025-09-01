@@ -33,62 +33,14 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
   const [processingPackage, setProcessingPackage] = useState<{siteId: string, packageId: string} | null>(null);
   
-  // Available products with descriptions and current license status
+  // Available products - simple list for read-only view
   const availableProducts = [
-    {
-      id: 'prod_webparts',
-      name: 'WebParts Package',
-      description: 'Collection of custom SharePoint web parts for enhanced functionality',
-      category: 'SharePoint Extensions',
-      licensed: client.licensedProducts.includes('prod_webparts'),
-      price: '$49/month',
-      features: ['Custom Components', 'Advanced Layout', 'Integration APIs']
-    },
-    {
-      id: 'prod_newsletters',
-      name: 'Newsletter Templates',
-      description: 'Professional email newsletter templates and automation tools',
-      category: 'Communication',
-      licensed: client.licensedProducts.includes('prod_newsletters'),
-      price: '$29/month',
-      features: ['Email Templates', 'Automation', 'Analytics']
-    },
-    {
-      id: 'prod_translators',
-      name: 'Translation Tools',
-      description: 'Multi-language translation and localization utilities',
-      category: 'Localization',
-      licensed: client.licensedProducts.includes('prod_translators'),
-      price: '$39/month',
-      features: ['Auto Translation', '50+ Languages', 'Content Management']
-    },
-    {
-      id: 'prod_analytics',
-      name: 'Advanced Analytics',
-      description: 'Comprehensive usage analytics and reporting dashboard',
-      category: 'Analytics',
-      licensed: client.licensedProducts.includes('prod_analytics'),
-      price: '$59/month',
-      features: ['Usage Reports', 'Real-time Data', 'Custom Dashboards']
-    },
-    {
-      id: 'prod_workflow',
-      name: 'Workflow Automation',
-      description: 'Automated business process workflows and approvals',
-      category: 'Automation',
-      licensed: client.licensedProducts.includes('prod_workflow'),
-      price: '$69/month',
-      features: ['Process Automation', 'Approval Flows', 'Custom Triggers']
-    },
-    {
-      id: 'prod_security',
-      name: 'Security Suite',
-      description: 'Enhanced security features and compliance tools',
-      category: 'Security',
-      licensed: client.licensedProducts.includes('prod_security'),
-      price: '$79/month',
-      features: ['Access Controls', 'Audit Logs', 'Compliance Reports']
-    }
+    { id: 'prod_webparts', name: 'WebParts Package', licensed: client.licensedProducts.includes('prod_webparts') },
+    { id: 'prod_newsletters', name: 'Newsletter Templates', licensed: client.licensedProducts.includes('prod_newsletters') },
+    { id: 'prod_translators', name: 'Translation Tools', licensed: client.licensedProducts.includes('prod_translators') },
+    { id: 'prod_analytics', name: 'Advanced Analytics', licensed: client.licensedProducts.includes('prod_analytics') },
+    { id: 'prod_workflow', name: 'Workflow Automation', licensed: client.licensedProducts.includes('prod_workflow') },
+    { id: 'prod_security', name: 'Security Suite', licensed: client.licensedProducts.includes('prod_security') }
   ];
 
   const handleRetry = (siteId: string, packageId: string) => {
@@ -112,23 +64,15 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     }
   };
 
-  const handleProductToggle = (productId: string, enabled: boolean) => {
-    // In a real app, this would make an API call to update the client's licenses
-    console.log(`${enabled ? 'Enabling' : 'Disabling'} product ${productId} for client ${client.name}`);
-  };
-
-  // Custom Toggle Switch Component
-  const ToggleSwitch = ({ isChecked, onChange, testId }: { isChecked: boolean; onChange: (checked: boolean) => void; testId?: string }) => (
-    <Button
-      onClick={() => onChange(!isChecked)}
+  // Read-only Toggle Switch Component
+  const ReadOnlyToggleSwitch = ({ isChecked, testId }: { isChecked: boolean; testId?: string }) => (
+    <Box
       bg={isChecked ? 'indigo.500' : 'gray.300'}
-      _hover={{ bg: isChecked ? 'indigo.600' : 'gray.400' }}
       position="relative"
       w="12"
       h="6"
       rounded="full"
       p="1"
-      transition="all 0.2s"
       data-testid={testId}
     >
       <Box
@@ -140,7 +84,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
         transform={isChecked ? 'translateX(24px)' : 'translateX(0px)'}
         transition="transform 0.2s"
       />
-    </Button>
+    </Box>
   );
 
   const filteredSites = client.sites.filter(site => 
@@ -255,136 +199,33 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
           
           {activeTab === 'products' && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
-              <Flex justify="space-between" align="center" mb="4">
-                <Box>
-                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
-                    Licensed Products
-                  </Text>
-                  <Text mt="1" fontSize="sm" color="gray.500">
-                    Manage {client.name}'s product licenses and access permissions.
-                  </Text>
-                </Box>
-                <Box
-                  px="3"
-                  py="1"
-                  bg="indigo.50"
-                  color="indigo.700"
-                  rounded="full"
-                  fontSize="sm"
-                  fontWeight="medium"
-                >
-                  {availableProducts.filter(p => p.licensed).length} of {availableProducts.length} licensed
-                </Box>
-              </Flex>
-
-              <Grid templateColumns="repeat(auto-fit, minmax(400px, 1fr))" gap="4" mt="6">
-                {availableProducts.map(product => (
-                  <Box
-                    key={product.id}
-                    border="1px"
-                    borderColor="gray.200"
-                    rounded="lg"
-                    p="4"
-                    _hover={{ borderColor: 'gray.300', bg: 'gray.50' }}
-                    transition="all 0.2s"
-                    position="relative"
+              <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                Licensed Products
+              </Text>
+              <Text mt="1" fontSize="sm" color="gray.500">
+                This is a read-only view of all available products and the client's current licenses.
+              </Text>
+              
+              <Box mt="6">
+                {availableProducts?.map(product => (
+                  <Flex 
+                    key={product.id} 
+                    justify="space-between" 
+                    align="center" 
+                    py="4" 
+                    borderBottom="1px" 
+                    borderColor="gray.200" 
+                    _last={{ borderBottom: 'none' }}
                   >
-                    <Flex justify="space-between" align="flex-start" mb="3">
-                      <Box flex="1">
-                        <Flex align="center" gap="2" mb="1">
-                          <Text fontWeight="semibold" color="gray.900" fontSize="md">
-                            {product.name}
-                          </Text>
-                          <Box
-                            px="2"
-                            py="1"
-                            bg={product.licensed ? 'green.100' : 'gray.100'}
-                            color={product.licensed ? 'green.800' : 'gray.600'}
-                            rounded="full"
-                            fontSize="xs"
-                            fontWeight="medium"
-                          >
-                            {product.licensed ? 'Licensed' : 'Available'}
-                          </Box>
-                        </Flex>
-                        <Text fontSize="xs" color="gray.500" mb="2" textTransform="uppercase" letterSpacing="wider">
-                          {product.category}
-                        </Text>
-                        <Text fontSize="sm" color="gray.600" lineHeight="1.5">
-                          {product.description}
-                        </Text>
-                      </Box>
-                      <ToggleSwitch
-                        isChecked={product.licensed}
-                        onChange={(checked) => handleProductToggle(product.id, checked)}
-                        testId={`switch-${product.id}`}
-                      />
-                    </Flex>
-
-                    <Box mt="3" pt="3" borderTop="1px" borderColor="gray.100">
-                      <Flex justify="space-between" align="center" mb="2">
-                        <Text fontSize="sm" fontWeight="medium" color="gray.700">
-                          Key Features
-                        </Text>
-                        <Text fontSize="sm" fontWeight="semibold" color="indigo.600">
-                          {product.price}
-                        </Text>
-                      </Flex>
-                      <Flex gap="2" flexWrap="wrap">
-                        {product.features.map((feature, index) => (
-                          <Box
-                            key={index}
-                            px="2"
-                            py="1"
-                            bg="gray.100"
-                            color="gray.700"
-                            rounded="md"
-                            fontSize="xs"
-                            fontWeight="medium"
-                          >
-                            {feature}
-                          </Box>
-                        ))}
-                      </Flex>
-                    </Box>
-
-                    {product.licensed && (
-                      <Box
-                        position="absolute"
-                        top="2"
-                        right="2"
-                        w="2"
-                        h="2"
-                        bg="green.400"
-                        rounded="full"
-                      />
-                    )}
-                  </Box>
-                ))}
-              </Grid>
-
-              <Box mt="6" pt="4" borderTop="1px" borderColor="gray.200">
-                <Flex justify="space-between" align="center">
-                  <Box>
-                    <Text fontSize="sm" fontWeight="medium" color="gray.900">
-                      Total Monthly Cost
+                    <Text fontWeight="medium" color="gray.900">
+                      {product.name}
                     </Text>
-                    <Text fontSize="xs" color="gray.500">
-                      Based on currently licensed products
-                    </Text>
-                  </Box>
-                  <Box textAlign="right">
-                    <Text fontSize="2xl" fontWeight="bold" color="indigo.600">
-                      ${availableProducts
-                        .filter(p => p.licensed)
-                        .reduce((total, product) => total + parseInt(product.price.replace(/[^0-9]/g, '')), 0)
-                      }
-                    </Text>
-                    <Text fontSize="sm" color="gray.500">
-                      per month
-                    </Text>
-                  </Box>
-                </Flex>
+                    <ReadOnlyToggleSwitch
+                      isChecked={product.licensed}
+                      testId={`switch-${product.id}`}
+                    />
+                  </Flex>
+                )) || null}
               </Box>
             </Box>
           )}
