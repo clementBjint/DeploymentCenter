@@ -1,4 +1,4 @@
-import { Box, Flex, Text, Button, Input, Container, Switch } from "@chakra-ui/react";
+import { Box, Flex, Text, Button, Input, Container } from "@chakra-ui/react";
 import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
 import { ErrorModal } from "./ErrorModal";
@@ -428,11 +428,18 @@ export const ClientDetail = ({
                     Deployments Active
                   </Text>
                   {isEditingConfig ? (
-                    <Switch
-                      isChecked={tempConfig.isActive}
-                      onChange={(e) => setTempConfig(prev => ({ ...prev, isActive: e.target.checked }))}
-                      colorScheme="green"
-                    />
+                    <Button
+                      size="sm"
+                      colorScheme={tempConfig.isActive ? "green" : "red"}
+                      variant={tempConfig.isActive ? "solid" : "outline"}
+                      onClick={() => setTempConfig(prev => ({ ...prev, isActive: !prev.isActive }))}
+                      fontSize="xs"
+                      px="3"
+                      py="1"
+                      h="auto"
+                    >
+                      {tempConfig.isActive ? "Active" : "Inactive"}
+                    </Button>
                   ) : (
                     <Box
                       px="2"
