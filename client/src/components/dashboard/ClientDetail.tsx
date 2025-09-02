@@ -1,11 +1,4 @@
-import { 
-  Box, 
-  Flex, 
-  Text, 
-  Button, 
-  Input,
-  Container
-} from "@chakra-ui/react";
+import { Box, Flex, Text, Button, Input, Container, Switch } from "@chakra-ui/react";
 import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
 import { ErrorModal } from "./ErrorModal";
@@ -16,10 +9,19 @@ import type { ClientWithSites } from "@shared/schema";
 interface ClientDetailProps {
   client: ClientWithSites;
   onBack: () => void;
-  updateClientData?: (clientId: string, siteId: string, packageId: string, newPackageData: any) => void;
+  updateClientData?: (
+    clientId: string,
+    siteId: string,
+    packageId: string,
+    newPackageData: any,
+  ) => void;
 }
 
-export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailProps) => {
+export const ClientDetail = ({
+  client,
+  onBack,
+  updateClientData,
+}: ClientDetailProps) => {
   const {
     // State
     activeTab,
@@ -27,19 +29,19 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     selectedError,
     isErrorModalOpen,
     processingPackage,
-    
+
     // Computed values
     availableProducts,
     filteredSites,
     tabs,
-    
+
     // Actions
     setActiveTab,
     setSiteSearchTerm,
     handleRetry: handleRetryBase,
     handleViewError,
     closeErrorModal,
-    
+
     // License management
     licenseCount,
     isEditingLicenses,
@@ -49,6 +51,14 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     handleEditLicenses,
     handleSaveLicenses,
     handleCancelLicenseEdit,
+    
+    // Configuration management
+    isEditingConfig,
+    tempConfig,
+    setTempConfig,
+    handleEditConfig,
+    handleSaveConfig,
+    handleCancelConfigEdit,
   } = useClientDetailLogic(client);
 
   const handleRetry = (siteId: string, packageId: string) => {
@@ -73,7 +83,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
           <ArrowLeft size={16} />
           Back to Dashboard
         </Button>
-        
+
         <Box bg="white" rounded="lg" p="6" shadow="sm">
           <Text fontSize="2xl" fontWeight="bold" color="gray.800">
             {client.name}
@@ -87,22 +97,27 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
       <Box mt="6">
         <Box borderBottom="1px" borderColor="gray.200">
           <Flex as="nav" gap="8">
-            {tabs.map(tab => (
+            {tabs.map((tab) => (
               <Button
                 key={tab.key}
                 variant="ghost"
                 onClick={() => setActiveTab(tab.key)}
-                color={activeTab === tab.key ? 'indigo.600' : 'gray.500'}
-                borderBottom={activeTab === tab.key ? '2px solid' : '2px solid transparent'}
-                borderColor={activeTab === tab.key ? 'indigo.500' : 'transparent'}
+                color={activeTab === tab.key ? "indigo.600" : "gray.500"}
+                borderBottom={
+                  activeTab === tab.key ? "2px solid" : "2px solid transparent"
+                }
+                borderColor={
+                  activeTab === tab.key ? "indigo.500" : "transparent"
+                }
                 rounded="0"
                 py="4"
                 px="1"
                 fontSize="sm"
                 fontWeight="medium"
                 _hover={{
-                  color: activeTab === tab.key ? 'indigo.600' : 'gray.700',
-                  borderColor: activeTab === tab.key ? 'indigo.500' : 'gray.300'
+                  color: activeTab === tab.key ? "indigo.600" : "gray.700",
+                  borderColor:
+                    activeTab === tab.key ? "indigo.500" : "gray.300",
                 }}
               >
                 {tab.label}
@@ -112,19 +127,19 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
         </Box>
 
         <Box mt="6">
-          {activeTab === 'deployments' && (
+          {activeTab === "deployments" && (
             <Box>
               <Box position="relative" maxW="sm" mb="4">
-                <Search 
-                  size={20} 
+                <Search
+                  size={20}
                   style={{
-                    position: 'absolute',
-                    left: '12px',
-                    top: '50%',
-                    transform: 'translateY(-50%)',
-                    color: '#A0AEC0',
-                    pointerEvents: 'none'
-                  }} 
+                    position: "absolute",
+                    left: "12px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "#A0AEC0",
+                    pointerEvents: "none",
+                  }}
                 />
                 <Input
                   placeholder="Search sites by name or URL..."
@@ -133,16 +148,16 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                   pl="10"
                   borderColor="gray.300"
                   _focus={{
-                    borderColor: 'indigo.500',
-                    boxShadow: '0 0 0 1px indigo.500'
+                    borderColor: "indigo.500",
+                    boxShadow: "0 0 0 1px indigo.500",
                   }}
                 />
               </Box>
-              
+
               <Flex direction="column" gap="4">
-                {filteredSites.map(site => (
-                  <SiteDeployments 
-                    key={site.id} 
+                {filteredSites.map((site) => (
+                  <SiteDeployments
+                    key={site.id}
                     site={site}
                     onRetry={handleRetry}
                     onViewError={handleViewError}
@@ -152,8 +167,8 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
               </Flex>
             </Box>
           )}
-          
-          {activeTab === 'products' && (
+
+          {activeTab === "products" && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
               <Flex justify="space-between" align="flex-start" mb="6">
                 <Box>
@@ -161,18 +176,19 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                     Licensed Products
                   </Text>
                   <Text mt="1" fontSize="sm" color="gray.500">
-                    Manage product licenses and view license usage for this client.
+                    Manage product licenses and view license usage for this
+                    client.
                   </Text>
                 </Box>
               </Flex>
 
               {/* License Management Section */}
-              <Box 
-                bg="gray.50" 
-                p="4" 
-                rounded="lg" 
-                border="1px" 
-                borderColor="gray.200" 
+              <Box
+                bg="gray.50"
+                p="4"
+                rounded="lg"
+                border="1px"
+                borderColor="gray.200"
                 mb="6"
               >
                 <Flex justify="space-between" align="center" mb="3">
@@ -205,7 +221,9 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                       <Input
                         type="number"
                         value={tempLicenseCount}
-                        onChange={(e) => setTempLicenseCount(parseInt(e.target.value) || 0)}
+                        onChange={(e) =>
+                          setTempLicenseCount(parseInt(e.target.value) || 0)
+                        }
                         min={1}
                         max={1000}
                         size="sm"
@@ -232,9 +250,9 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                     </Flex>
                   ) : (
                     <Box position="relative">
-                      <Text 
-                        fontSize="sm" 
-                        fontWeight="semibold" 
+                      <Text
+                        fontSize="sm"
+                        fontWeight="semibold"
                         color="gray.900"
                         cursor="help"
                         textDecoration="underline"
@@ -254,15 +272,15 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                 <Text fontSize="md" fontWeight="medium" color="gray.900" mb="4">
                   Available Products
                 </Text>
-                {availableProducts?.map(product => (
-                  <Flex 
-                    key={product.id} 
-                    justify="space-between" 
-                    align="center" 
-                    py="4" 
-                    borderBottom="1px" 
-                    borderColor="gray.200" 
-                    _last={{ borderBottom: 'none' }}
+                {availableProducts?.map((product) => (
+                  <Flex
+                    key={product.id}
+                    justify="space-between"
+                    align="center"
+                    py="4"
+                    borderBottom="1px"
+                    borderColor="gray.200"
+                    _last={{ borderBottom: "none" }}
                   >
                     <Text fontWeight="medium" color="gray.900">
                       {product.name}
@@ -276,21 +294,30 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
               </Box>
             </Box>
           )}
-          
-          {activeTab === 'contacts' && (
+
+          {activeTab === "contacts" && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
               <Box mb="4">
                 <Text fontSize="lg" fontWeight="semibold" color="gray.900">
                   Notification Contacts
                 </Text>
                 <Text mt="1" fontSize="sm" color="gray.500">
-                  These contacts will be notified of deployment failures. This list is read-only and automatically synced from HubSpot contacts.
+                  This list is read-only and automatically synced from HubSpot
+                  contacts.
                 </Text>
               </Box>
-              
+
               <Box>
-                {client.contacts.map(contact => (
-                  <Flex key={contact.id} justify="space-between" align="center" py="4" borderBottom="1px" borderColor="gray.200" _last={{ borderBottom: 'none' }}>
+                {client.contacts.map((contact) => (
+                  <Flex
+                    key={contact.id}
+                    justify="space-between"
+                    align="center"
+                    py="4"
+                    borderBottom="1px"
+                    borderColor="gray.200"
+                    _last={{ borderBottom: "none" }}
+                  >
                     <Box>
                       <Text fontWeight="medium" color="gray.900">
                         {contact.name}
@@ -315,45 +342,119 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
               </Box>
             </Box>
           )}
-          
-          {activeTab === 'config' && (
+
+          {activeTab === "config" && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
-              <Text fontSize="lg" fontWeight="semibold" color="gray.900">
-                Deployment Configuration
-              </Text>
-              <Text mt="1" fontSize="sm" color="gray.500">
-                Core variables for this client's deployment.
-              </Text>
-              
+              <Flex justify="space-between" align="center" mb="4">
+                <Box>
+                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                    Deployment Configuration
+                  </Text>
+                  <Text mt="1" fontSize="sm" color="gray.500">
+                    Core variables for this client's deployment.
+                  </Text>
+                </Box>
+                {!isEditingConfig && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleEditConfig}
+                    color="indigo.600"
+                    _hover={{ color: "indigo.800", bg: "indigo.50" }}
+                    display="flex"
+                    alignItems="center"
+                    gap="2"
+                  >
+                    <Edit3 size={16} />
+                    Edit
+                  </Button>
+                )}
+                {isEditingConfig && (
+                  <Flex gap="2">
+                    <Button
+                      size="sm"
+                      colorScheme="green"
+                      onClick={handleSaveConfig}
+                    >
+                      <Check size={14} />
+                      Save
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={handleCancelConfigEdit}
+                    >
+                      <X size={14} />
+                      Cancel
+                    </Button>
+                  </Flex>
+                )}
+              </Flex>
+
               <Box mt="4">
-                <Flex justify="space-between" py="3" borderBottom="1px" borderColor="gray.200">
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  py="3"
+                  borderBottom="1px"
+                  borderColor="gray.200"
+                >
                   <Text fontSize="sm" fontWeight="medium" color="gray.500">
                     Tenant Name
                   </Text>
-                  <Text fontSize="sm" color="gray.900" fontFamily="mono">
-                    {client.config.tenantName}
-                  </Text>
+                  {isEditingConfig ? (
+                    <Input
+                      value={tempConfig.tenantName}
+                      onChange={(e) => setTempConfig(prev => ({ ...prev, tenantName: e.target.value }))}
+                      size="sm"
+                      w="200px"
+                      fontFamily="mono"
+                    />
+                  ) : (
+                    <Text fontSize="sm" color="gray.900" fontFamily="mono">
+                      {client.config.tenantName}
+                    </Text>
+                  )}
                 </Flex>
-                
-                <Flex justify="space-between" align="center" py="3" borderBottom="1px" borderColor="gray.200">
+
+                <Flex
+                  justify="space-between"
+                  align="center"
+                  py="3"
+                  borderBottom="1px"
+                  borderColor="gray.200"
+                >
                   <Text fontSize="sm" fontWeight="medium" color="gray.500">
                     Deployments Active
                   </Text>
-                  <Box
-                    px="2"
-                    py="1"
-                    rounded="full"
-                    fontSize="xs"
-                    fontWeight="semibold"
-                    bg={client.config.isActive ? 'green.100' : 'red.100'}
-                    color={client.config.isActive ? 'green.800' : 'red.800'}
-                  >
-                    {client.config.isActive ? 'Yes' : 'No'}
-                  </Box>
+                  {isEditingConfig ? (
+                    <Switch
+                      isChecked={tempConfig.isActive}
+                      onChange={(e) => setTempConfig(prev => ({ ...prev, isActive: e.target.checked }))}
+                      colorScheme="green"
+                    />
+                  ) : (
+                    <Box
+                      px="2"
+                      py="1"
+                      rounded="full"
+                      fontSize="xs"
+                      fontWeight="semibold"
+                      bg={client.config.isActive ? "green.100" : "red.100"}
+                      color={client.config.isActive ? "green.800" : "red.800"}
+                    >
+                      {client.config.isActive ? "Yes" : "No"}
+                    </Box>
+                  )}
                 </Flex>
-                
+
                 <Box py="3">
-                  <Text fontSize="sm" fontWeight="medium" color="gray.500" mb="2">
+                  <Text
+                    fontSize="sm"
+                    fontWeight="medium"
+                    color="gray.500"
+                    mb="2"
+                  >
                     Deployment Sites (App Catalogs)
                   </Text>
                   <Box
@@ -364,7 +465,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                     fontFamily="mono"
                     color="gray.900"
                   >
-                    {client.sites.map(site => (
+                    {client.sites.map((site) => (
                       <Box key={site.id} mb="1">
                         {site.url}
                       </Box>

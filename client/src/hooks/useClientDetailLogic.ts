@@ -32,6 +32,13 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
   const [licenseCount, setLicenseCount] = useState(50); // Default to 50 licenses
   const [isEditingLicenses, setIsEditingLicenses] = useState(false);
   const [tempLicenseCount, setTempLicenseCount] = useState(licenseCount);
+  
+  // Configuration editing state
+  const [isEditingConfig, setIsEditingConfig] = useState(false);
+  const [tempConfig, setTempConfig] = useState({
+    tenantName: client.config.tenantName,
+    isActive: client.config.isActive
+  });
 
   // Available products - simple list for read-only view
   const availableProducts: Product[] = [
@@ -99,6 +106,29 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     setIsEditingLicenses(false);
   };
 
+  // Configuration management functions
+  const handleEditConfig = () => {
+    setTempConfig({
+      tenantName: client.config.tenantName,
+      isActive: client.config.isActive
+    });
+    setIsEditingConfig(true);
+  };
+
+  const handleSaveConfig = () => {
+    // In a real app, this would make an API call to update the client's configuration
+    console.log(`Updated configuration for ${client.name}:`, tempConfig);
+    setIsEditingConfig(false);
+  };
+
+  const handleCancelConfigEdit = () => {
+    setTempConfig({
+      tenantName: client.config.tenantName,
+      isActive: client.config.isActive
+    });
+    setIsEditingConfig(false);
+  };
+
   // Calculate license usage (simplified)
   const usedLicenses = availableProducts.filter(p => p.licensed).length;
 
@@ -131,5 +161,13 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     handleEditLicenses,
     handleSaveLicenses,
     handleCancelLicenseEdit,
+    
+    // Configuration management
+    isEditingConfig,
+    tempConfig,
+    setTempConfig,
+    handleEditConfig,
+    handleSaveConfig,
+    handleCancelConfigEdit,
   };
 };
