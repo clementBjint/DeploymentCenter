@@ -4,8 +4,7 @@ import {
   Text, 
   Button, 
   Input,
-  Container,
-  Tooltip
+  Container
 } from "@chakra-ui/react";
 import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
@@ -232,15 +231,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                       </Button>
                     </Flex>
                   ) : (
-                    <Tooltip
-                      label={`Last updated: January 15, 2024 by admin@techcorp.com`}
-                      placement="left"
-                      hasArrow
-                      bg="gray.800"
-                      color="white"
-                      fontSize="xs"
-                      borderRadius="md"
-                    >
+                    <Box position="relative">
                       <Text 
                         fontSize="sm" 
                         fontWeight="semibold" 
@@ -249,10 +240,11 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                         textDecoration="underline"
                         textDecorationStyle="dotted"
                         textUnderlineOffset="2px"
+                        title="Last updated: January 15, 2024 by admin@techcorp.com"
                       >
                         {licenseCount}
                       </Text>
-                    </Tooltip>
+                    </Box>
                   )}
                 </Flex>
               </Box>
