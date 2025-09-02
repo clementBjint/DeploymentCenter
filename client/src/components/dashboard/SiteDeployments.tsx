@@ -183,18 +183,6 @@ export const SiteDeployments = ({ site, onRetry, onViewError, processingPackage 
                           <Download size={14} />
                           Download
                         </Button>
-                        <Button
-                          variant="ghost"
-                          size="xs"
-                          color="red.600"
-                          _hover={{ color: "red.800" }}
-                          display="flex"
-                          alignItems="center"
-                          gap="1"
-                        >
-                          <Trash2 size={14} />
-                          Remove
-                        </Button>
                       </Flex>
                     </Box>
                   </Box>
