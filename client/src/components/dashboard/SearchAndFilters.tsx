@@ -67,14 +67,6 @@ export const SearchAndFilters = ({
         </select>
       </HStack>
       
-      <Button
-        colorScheme="blue"
-        onClick={onAddClient}
-        data-testid="button-add-client"
-      >
-        <Plus size={16} style={{ marginRight: '8px' }} />
-        Add Client
-      </Button>
     </Flex>
   </Box>
 );

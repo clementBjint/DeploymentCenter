@@ -116,17 +116,6 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                 />
               </Box>
               
-              <Button
-                colorScheme="blue"
-                onClick={onAddClient}
-                data-testid="button-add-client"
-                display="flex"
-                alignItems="center"
-                gap="2"
-              >
-                <Plus size={16} />
-                Add Client
-              </Button>
             </Flex>
           </Flex>
         </Box>
