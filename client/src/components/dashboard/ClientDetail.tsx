@@ -5,7 +5,7 @@ import {
   Button, 
   Input,
   Container,
-  Badge
+  Tooltip
 } from "@chakra-ui/react";
 import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
@@ -47,7 +47,6 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     tempLicenseCount,
     setTempLicenseCount,
     usedLicenses,
-    availableLicenses,
     handleEditLicenses,
     handleSaveLicenses,
     handleCancelLicenseEdit,
@@ -198,7 +197,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                   )}
                 </Flex>
 
-                <Flex justify="space-between" align="center" mb="2">
+                <Flex justify="space-between" align="center">
                   <Text fontSize="sm" color="gray.600">
                     Total Licenses:
                   </Text>
@@ -208,7 +207,7 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                         type="number"
                         value={tempLicenseCount}
                         onChange={(e) => setTempLicenseCount(parseInt(e.target.value) || 0)}
-                        min={usedLicenses}
+                        min={1}
                         max={1000}
                         size="sm"
                         w="80px"
@@ -233,49 +232,29 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
                       </Button>
                     </Flex>
                   ) : (
-                    <Text fontSize="sm" fontWeight="semibold" color="gray.900">
-                      {licenseCount}
-                    </Text>
+                    <Tooltip
+                      label={`Last updated: January 15, 2024 by admin@techcorp.com`}
+                      placement="left"
+                      hasArrow
+                      bg="gray.800"
+                      color="white"
+                      fontSize="xs"
+                      borderRadius="md"
+                    >
+                      <Text 
+                        fontSize="sm" 
+                        fontWeight="semibold" 
+                        color="gray.900"
+                        cursor="help"
+                        textDecoration="underline"
+                        textDecorationStyle="dotted"
+                        textUnderlineOffset="2px"
+                      >
+                        {licenseCount}
+                      </Text>
+                    </Tooltip>
                   )}
                 </Flex>
-
-                <Flex justify="space-between" align="center" mb="2">
-                  <Text fontSize="sm" color="gray.600">
-                    Used Licenses:
-                  </Text>
-                  <Flex align="center" gap="2">
-                    <Text fontSize="sm" fontWeight="medium" color="gray.900">
-                      {usedLicenses}
-                    </Text>
-                    <Badge 
-                      colorScheme={usedLicenses === licenseCount ? "orange" : "green"} 
-                      variant="subtle"
-                    >
-                      {((usedLicenses / licenseCount) * 100).toFixed(0)}%
-                    </Badge>
-                  </Flex>
-                </Flex>
-
-                <Flex justify="space-between" align="center">
-                  <Text fontSize="sm" color="gray.600">
-                    Available Licenses:
-                  </Text>
-                  <Text 
-                    fontSize="sm" 
-                    fontWeight="medium" 
-                    color={availableLicenses > 0 ? "green.600" : "red.600"}
-                  >
-                    {availableLicenses}
-                  </Text>
-                </Flex>
-
-                {availableLicenses < 0 && (
-                  <Box mt="3" p="2" bg="red.50" rounded="md" border="1px" borderColor="red.200">
-                    <Text fontSize="xs" color="red.700">
-                      ⚠️ Over license limit by {Math.abs(availableLicenses)} licenses
-                    </Text>
-                  </Box>
-                )}
               </Box>
 
               {/* Products List */}

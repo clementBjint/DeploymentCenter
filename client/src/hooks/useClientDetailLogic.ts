@@ -99,9 +99,8 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     setIsEditingLicenses(false);
   };
 
-  // Calculate license usage
+  // Calculate license usage (simplified)
   const usedLicenses = availableProducts.filter(p => p.licensed).length;
-  const availableLicenses = licenseCount - usedLicenses;
 
   return {
     // State
@@ -129,7 +128,6 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     tempLicenseCount,
     setTempLicenseCount,
     usedLicenses,
-    availableLicenses,
     handleEditLicenses,
     handleSaveLicenses,
     handleCancelLicenseEdit,
