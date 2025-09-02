@@ -100,16 +100,6 @@ export const PackageTable = ({ packages, onAction }: PackageTableProps) => (
                 >
                   <Download size={14} />
                 </IconButton>
-                <IconButton
-                  size="xs"
-                  variant="ghost"
-                  colorScheme="red"
-                  aria-label="Remove package"
-                  data-testid={`button-remove-${pkg.id}`}
-                  onClick={() => onAction('remove', pkg)}
-                >
-                  <Trash2 size={14} />
-                </IconButton>
               </HStack>
             </Table.Cell>
           </Table.Row>

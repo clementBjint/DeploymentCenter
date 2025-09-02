@@ -51,7 +51,7 @@ export const ClientDetail = ({
     handleEditLicenses,
     handleSaveLicenses,
     handleCancelLicenseEdit,
-    
+
     // Configuration management
     isEditingConfig,
     tempConfig,
@@ -405,7 +405,12 @@ export const ClientDetail = ({
                   {isEditingConfig ? (
                     <Input
                       value={tempConfig.tenantName}
-                      onChange={(e) => setTempConfig(prev => ({ ...prev, tenantName: e.target.value }))}
+                      onChange={(e) =>
+                        setTempConfig((prev) => ({
+                          ...prev,
+                          tenantName: e.target.value,
+                        }))
+                      }
                       size="sm"
                       w="200px"
                       fontFamily="mono"
@@ -432,7 +437,12 @@ export const ClientDetail = ({
                       size="sm"
                       colorScheme={tempConfig.isActive ? "green" : "red"}
                       variant={tempConfig.isActive ? "solid" : "outline"}
-                      onClick={() => setTempConfig(prev => ({ ...prev, isActive: !prev.isActive }))}
+                      onClick={() =>
+                        setTempConfig((prev) => ({
+                          ...prev,
+                          isActive: !prev.isActive,
+                        }))
+                      }
                       fontSize="xs"
                       px="3"
                       py="1"
