@@ -279,19 +279,14 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
           
           {activeTab === 'contacts' && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
-              <Flex justify="space-between" align="center" mb="4">
-                <Box>
-                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
-                    Notification Contacts
-                  </Text>
-                  <Text mt="1" fontSize="sm" color="gray.500">
-                    These contacts will be notified of deployment failures.
-                  </Text>
-                </Box>
-                <Button colorScheme="blue" size="sm">
-                  Add Contact
-                </Button>
-              </Flex>
+              <Box mb="4">
+                <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                  Notification Contacts
+                </Text>
+                <Text mt="1" fontSize="sm" color="gray.500">
+                  These contacts will be notified of deployment failures. This list is read-only and automatically synced from HubSpot contacts.
+                </Text>
+              </Box>
               
               <Box>
                 {client.contacts.map(contact => (
