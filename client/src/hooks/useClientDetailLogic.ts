@@ -27,6 +27,11 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
   const [selectedError, setSelectedError] = useState<SelectedError | null>(null);
   const [isErrorModalOpen, setIsErrorModalOpen] = useState(false);
   const [processingPackage, setProcessingPackage] = useState<ProcessingPackage | null>(null);
+  
+  // License management state
+  const [licenseCount, setLicenseCount] = useState(50); // Default to 50 licenses
+  const [isEditingLicenses, setIsEditingLicenses] = useState(false);
+  const [tempLicenseCount, setTempLicenseCount] = useState(licenseCount);
 
   // Available products - simple list for read-only view
   const availableProducts: Product[] = [
@@ -76,6 +81,28 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     setSelectedError(null);
   };
 
+  // License management functions
+  const handleEditLicenses = () => {
+    setTempLicenseCount(licenseCount);
+    setIsEditingLicenses(true);
+  };
+
+  const handleSaveLicenses = () => {
+    setLicenseCount(tempLicenseCount);
+    setIsEditingLicenses(false);
+    // In a real app, this would make an API call to update the client's license count
+    console.log(`Updated license count for ${client.name} to ${tempLicenseCount}`);
+  };
+
+  const handleCancelLicenseEdit = () => {
+    setTempLicenseCount(licenseCount);
+    setIsEditingLicenses(false);
+  };
+
+  // Calculate license usage
+  const usedLicenses = availableProducts.filter(p => p.licensed).length;
+  const availableLicenses = licenseCount - usedLicenses;
+
   return {
     // State
     activeTab,
@@ -95,5 +122,16 @@ export const useClientDetailLogic = (client: ClientWithSites) => {
     handleRetry,
     handleViewError,
     closeErrorModal,
+    
+    // License management
+    licenseCount,
+    isEditingLicenses,
+    tempLicenseCount,
+    setTempLicenseCount,
+    usedLicenses,
+    availableLicenses,
+    handleEditLicenses,
+    handleSaveLicenses,
+    handleCancelLicenseEdit,
   };
 };

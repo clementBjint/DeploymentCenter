@@ -4,9 +4,10 @@ import {
   Text, 
   Button, 
   Input,
-  Container
+  Container,
+  Badge
 } from "@chakra-ui/react";
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
 import { ErrorModal } from "./ErrorModal";
 import { ReadOnlyToggleSwitch } from "./ReadOnlyToggleSwitch";
@@ -39,6 +40,17 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
     handleRetry: handleRetryBase,
     handleViewError,
     closeErrorModal,
+    
+    // License management
+    licenseCount,
+    isEditingLicenses,
+    tempLicenseCount,
+    setTempLicenseCount,
+    usedLicenses,
+    availableLicenses,
+    handleEditLicenses,
+    handleSaveLicenses,
+    handleCancelLicenseEdit,
   } = useClientDetailLogic(client);
 
   const handleRetry = (siteId: string, packageId: string) => {
@@ -145,14 +157,132 @@ export const ClientDetail = ({ client, onBack, updateClientData }: ClientDetailP
           
           {activeTab === 'products' && (
             <Box bg="white" rounded="lg" p="6" shadow="sm">
-              <Text fontSize="lg" fontWeight="semibold" color="gray.900">
-                Licensed Products
-              </Text>
-              <Text mt="1" fontSize="sm" color="gray.500">
-                This is a read-only view of all available products and the client's current licenses.
-              </Text>
-              
-              <Box mt="6">
+              <Flex justify="space-between" align="flex-start" mb="6">
+                <Box>
+                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                    Licensed Products
+                  </Text>
+                  <Text mt="1" fontSize="sm" color="gray.500">
+                    Manage product licenses and view license usage for this client.
+                  </Text>
+                </Box>
+              </Flex>
+
+              {/* License Management Section */}
+              <Box 
+                bg="gray.50" 
+                p="4" 
+                rounded="lg" 
+                border="1px" 
+                borderColor="gray.200" 
+                mb="6"
+              >
+                <Flex justify="space-between" align="center" mb="3">
+                  <Text fontSize="md" fontWeight="semibold" color="gray.900">
+                    License Management
+                  </Text>
+                  {!isEditingLicenses && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={handleEditLicenses}
+                      color="indigo.600"
+                      _hover={{ color: "indigo.800", bg: "indigo.50" }}
+                      display="flex"
+                      alignItems="center"
+                      gap="2"
+                    >
+                      <Edit3 size={16} />
+                      Edit
+                    </Button>
+                  )}
+                </Flex>
+
+                <Flex justify="space-between" align="center" mb="2">
+                  <Text fontSize="sm" color="gray.600">
+                    Total Licenses:
+                  </Text>
+                  {isEditingLicenses ? (
+                    <Flex align="center" gap="2">
+                      <Input
+                        type="number"
+                        value={tempLicenseCount}
+                        onChange={(e) => setTempLicenseCount(parseInt(e.target.value) || 0)}
+                        min={usedLicenses}
+                        max={1000}
+                        size="sm"
+                        w="80px"
+                      />
+                      <Button
+                        size="sm"
+                        colorScheme="green"
+                        onClick={handleSaveLicenses}
+                        minW="auto"
+                        p="1"
+                      >
+                        <Check size={14} />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={handleCancelLicenseEdit}
+                        minW="auto"
+                        p="1"
+                      >
+                        <X size={14} />
+                      </Button>
+                    </Flex>
+                  ) : (
+                    <Text fontSize="sm" fontWeight="semibold" color="gray.900">
+                      {licenseCount}
+                    </Text>
+                  )}
+                </Flex>
+
+                <Flex justify="space-between" align="center" mb="2">
+                  <Text fontSize="sm" color="gray.600">
+                    Used Licenses:
+                  </Text>
+                  <Flex align="center" gap="2">
+                    <Text fontSize="sm" fontWeight="medium" color="gray.900">
+                      {usedLicenses}
+                    </Text>
+                    <Badge 
+                      colorScheme={usedLicenses === licenseCount ? "orange" : "green"} 
+                      variant="subtle"
+                    >
+                      {((usedLicenses / licenseCount) * 100).toFixed(0)}%
+                    </Badge>
+                  </Flex>
+                </Flex>
+
+                <Flex justify="space-between" align="center">
+                  <Text fontSize="sm" color="gray.600">
+                    Available Licenses:
+                  </Text>
+                  <Text 
+                    fontSize="sm" 
+                    fontWeight="medium" 
+                    color={availableLicenses > 0 ? "green.600" : "red.600"}
+                  >
+                    {availableLicenses}
+                  </Text>
+                </Flex>
+
+                {availableLicenses < 0 && (
+                  <Box mt="3" p="2" bg="red.50" rounded="md" border="1px" borderColor="red.200">
+                    <Text fontSize="xs" color="red.700">
+                      ⚠️ Over license limit by {Math.abs(availableLicenses)} licenses
+                    </Text>
+                  </Box>
+                )}
+              </Box>
+
+              {/* Products List */}
+              <Box>
+                <Text fontSize="md" fontWeight="medium" color="gray.900" mb="4">
+                  Available Products
+                </Text>
                 {availableProducts?.map(product => (
                   <Flex 
                     key={product.id} 
