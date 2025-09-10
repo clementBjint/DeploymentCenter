@@ -5,51 +5,50 @@ import { Header } from "../components/dashboard/Header";
 import { ClientDashboard } from "../components/dashboard/ClientDashboard";
 import { ClientDetail } from "../components/dashboard/ClientDetail";
 import { AddClientModal } from "../components/dashboard/AddClientModal";
+import { DashboardProvider, useDashboard } from "../contexts/DashboardContext";
 import { initialClientsData } from "../data/mockData";
 import type { ClientWithSites } from "@shared/schema";
 
-export default function Dashboard() {
-  const [clients, setClients] = useState<ClientWithSites[]>(initialClientsData);
-  const [view, setView] = useState<'dashboard' | 'clientDetail'>('dashboard');
-  const [selectedClient, setSelectedClient] = useState<ClientWithSites | null>(null);
+function DashboardContent() {
   const [isAddClientModalOpen, setIsAddClientModalOpen] = useState(false);
   const { toast } = useToast();
+  const {
+    selectedClient,
+    clients,
+    setClients,
+    setSelectedClient,
+    goBackToDashboard
+  } = useDashboard();
 
   const handleSelectClient = (client: ClientWithSites) => {
     setSelectedClient(client);
-    setView('clientDetail');
-  };
-
-  const handleBackToDashboard = () => {
-    setSelectedClient(null);
-    setView('dashboard');
   };
 
   const updateClientData = (clientId: string, siteId: string, packageId: string, newPackageData: any) => {
-    setClients(prevClients => {
-      return prevClients.map(client => {
-        if (client.id === clientId) {
-          const newSites = client.sites.map(site => {
-            if (site.id === siteId) {
-              const newPackages = site.packages.map(pkg => {
-                if (pkg.id === packageId) {
-                  return { ...pkg, ...newPackageData };
-                }
-                return pkg;
-              });
-              return { ...site, packages: newPackages };
-            }
-            return site;
-          });
-          return { ...client, sites: newSites };
-        }
-        return client;
-      });
+    const updatedClients = clients.map(client => {
+      if (client.id === clientId) {
+        const newSites = client.sites.map(site => {
+          if (site.id === siteId) {
+            const newPackages = site.packages.map(pkg => {
+              if (pkg.id === packageId) {
+                return { ...pkg, ...newPackageData };
+              }
+              return pkg;
+            });
+            return { ...site, packages: newPackages };
+          }
+          return site;
+        });
+        return { ...client, sites: newSites };
+      }
+      return client;
     });
+
+    setClients(updatedClients);
 
     // Update selected client if it's the one being updated
     if (selectedClient && selectedClient.id === clientId) {
-      const updatedClient = clients.find(c => c.id === clientId);
+      const updatedClient = updatedClients.find(c => c.id === clientId);
       if (updatedClient) {
         setSelectedClient(updatedClient);
       }
@@ -69,7 +68,7 @@ export default function Dashboard() {
       sites: []
     };
     
-    setClients(prev => [...prev, newClient]);
+    setClients([...clients, newClient]);
     setIsAddClientModalOpen(false);
     toast({
       title: 'Client Added',
@@ -81,20 +80,18 @@ export default function Dashboard() {
     <Box minH="100vh" bg="gray.50">
       <Header />
       
-      {view === 'dashboard' ? (
+      {!selectedClient ? (
         <ClientDashboard 
           clients={clients}
           onSelectClient={handleSelectClient}
           onAddClient={() => setIsAddClientModalOpen(true)}
         />
       ) : (
-        selectedClient && (
-          <ClientDetail 
-            client={selectedClient}
-            onBack={handleBackToDashboard}
-            updateClientData={updateClientData}
-          />
-        )
+        <ClientDetail 
+          client={selectedClient}
+          onBack={goBackToDashboard}
+          updateClientData={updateClientData}
+        />
       )}
 
       <AddClientModal
@@ -103,5 +100,13 @@ export default function Dashboard() {
         onSubmit={handleAddClient}
       />
     </Box>
+  );
+}
+
+export default function Dashboard() {
+  return (
+    <DashboardProvider initialClients={initialClientsData}>
+      <DashboardContent />
+    </DashboardProvider>
   );
 }
