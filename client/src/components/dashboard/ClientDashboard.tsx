@@ -2,14 +2,18 @@ import {
   Box, 
   Flex, 
   Text, 
-  Button, 
+  Button,
+  Container,
   Input,
-  Container
+  Spinner,
+  Alert
 } from "@chakra-ui/react";
-import { Search, ChevronsUpDown, Plus } from "lucide-react";
+import { Search, ChevronsUpDown, Plus, AlertTriangle } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { useClientDashboardLogic } from "../../hooks/useClientDashboardLogic";
 import type { ClientWithSites } from "@shared/schema";
+
+type SortableClientKeys = keyof Pick<ClientWithSites, 'name' | 'tenantId'>;
 
 interface ClientDashboardProps {
   clients: ClientWithSites[];
@@ -23,9 +27,9 @@ const SortableHeader = ({
   title, 
   onSort 
 }: { 
-  columnKey: string; 
+  columnKey: SortableClientKeys; 
   title: string; 
-  onSort: (key: string) => void;
+  onSort: (key: SortableClientKeys) => void;
 }) => (
   <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
     <Button 
@@ -46,6 +50,8 @@ const SortableHeader = ({
 
 export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: ClientDashboardProps) => {
   const {
+    isLoading,
+    error,
     searchTerm,
     setSearchTerm,
     activeFilter,
@@ -53,7 +59,39 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
     sortedAndFilteredClients,
     requestSort,
     filterTabs,
+    refetchClients
   } = useClientDashboardLogic(clients);
+
+  // Handle loading state
+  if (isLoading) {
+    return (
+      <Container maxW="container.2xl" py="6">
+        <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
+        <Flex justify="center" align="center" py="20">
+          <Spinner size="xl" color="brand.500" />
+        </Flex>
+      </Container>
+    );
+  }
+
+  // Handle error state
+  if (error) {
+    return (
+      <Container maxW="container.2xl" py="6">
+        <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
+        <Alert.Root status="error" rounded="lg">
+          <AlertTriangle size={20} />
+          <Box>
+            <Text fontWeight="bold">Error loading clients</Text>
+            <Text>{error}</Text>
+          </Box>
+          <Button ml="auto" variant="outline" onClick={refetchClients}>
+            Try Again
+          </Button>
+        </Alert.Root>
+      </Container>
+    );
+  }
 
   return (
     <Container maxW="container.2xl" py="6">
@@ -75,14 +113,16 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     variant="ghost"
                     size="sm"
                     onClick={() => setActiveFilter(tab.status)}
-                    color={activeFilter === tab.status ? 'indigo.600' : 'gray.500'}
+                    color={activeFilter === tab.status ? 'brand.600' : 'text.secondary'}
                     borderBottom={activeFilter === tab.status ? '2px solid' : '2px solid transparent'}
-                    borderColor={activeFilter === tab.status ? 'indigo.500' : 'transparent'}
+                    borderColor={activeFilter === tab.status ? 'brand.500' : 'transparent'}
                     rounded="0"
                     _hover={{
-                      color: activeFilter === tab.status ? 'indigo.600' : 'gray.700',
-                      borderColor: activeFilter === tab.status ? 'indigo.500' : 'gray.300'
+                      color: activeFilter === tab.status ? 'brand.600' : 'brand.700',
+                      borderColor: activeFilter === tab.status ? 'brand.500' : 'gray.300'
                     }}
+                    px="3"
+                    py="2"
                   >
                     {tab.name}
                   </Button>
@@ -99,23 +139,22 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#A0AEC0',
+                    color: '#9ca3af',
                     pointerEvents: 'none'
                   }} 
                 />
                 <Input
-                  placeholder="Search clients..."
+                  placeholder="Search clients or tenant IDs..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   pl="10"
-                  borderColor="gray.300"
+                  borderColor="border.subtle"
                   _focus={{
-                    borderColor: 'indigo.500',
-                    boxShadow: '0 0 0 1px indigo.500'
+                    borderColor: 'brand.500',
+                    boxShadow: '0 0 0 1px var(--chakra-colors-brand-500)'
                   }}
                 />
               </Box>
-              
             </Flex>
           </Flex>
         </Box>
