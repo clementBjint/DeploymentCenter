@@ -4,7 +4,13 @@ import {
   Text, 
   Button, 
   Input,
-  Container
+  Container,
+  Table,
+  Thead,
+  Tbody,
+  Tr,
+  Th,
+  Td
 } from "@chakra-ui/react";
 import { Search, ChevronsUpDown, Plus } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
@@ -27,7 +33,7 @@ const SortableHeader = ({
   title: string; 
   onSort: (key: string) => void;
 }) => (
-  <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+  <Th color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
     <Button 
       variant="ghost" 
       size="xs" 
@@ -41,7 +47,7 @@ const SortableHeader = ({
       {title}
       <ChevronsUpDown size={16} />
     </Button>
-  </Box>
+  </Th>
 );
 
 export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: ClientDashboardProps) => {
@@ -121,46 +127,46 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
         </Box>
         
         <Box overflowX="auto">
-          <Box as="table" w="full">
-            <Box as="thead" bg="gray.50">
-              <Box as="tr">
+          <Table w="full">
+            <Thead bg="gray.50">
+              <Tr>
                 <SortableHeader columnKey="name" title="Client" onSort={requestSort} />
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                <Th color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Tenant ID
-                </Box>
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                </Th>
+                <Th color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Status
-                </Box>
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                </Th>
+                <Th color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Sites
-                </Box>
-                <Box as="th" position="relative" px="6" py="3">
+                </Th>
+                <Th position="relative" px="6" py="3">
                   <Text position="absolute" left="-10000px" top="auto" w="1px" h="1px" overflow="hidden">View</Text>
-                </Box>
-              </Box>
-            </Box>
-            <Box as="tbody" bg="white">
+                </Th>
+              </Tr>
+            </Thead>
+            <Tbody bg="white">
               {sortedAndFilteredClients.map(client => (
-                <Box as="tr" key={client.id} _hover={{ bg: 'gray.50' }}>
-                  <Box as="td" whiteSpace="nowrap" px="6" py="4">
+                <Tr key={client.id} _hover={{ bg: 'gray.50' }}>
+                  <Td whiteSpace="nowrap" px="6" py="4">
                     <Text fontSize="sm" fontWeight="medium" color="gray.900">
                       {client.name}
                     </Text>
-                  </Box>
-                  <Box as="td" whiteSpace="nowrap" px="6" py="4">
+                  </Td>
+                  <Td whiteSpace="nowrap" px="6" py="4">
                     <Text fontSize="sm" color="gray.500">
                       {client.tenantId}
                     </Text>
-                  </Box>
-                  <Box as="td" whiteSpace="nowrap" px="6" py="4">
+                  </Td>
+                  <Td whiteSpace="nowrap" px="6" py="4">
                     <StatusBadge status={client.overallStatus} />
-                  </Box>
-                  <Box as="td" whiteSpace="nowrap" px="6" py="4">
+                  </Td>
+                  <Td whiteSpace="nowrap" px="6" py="4">
                     <Text fontSize="sm" color="gray.500">
                       {client.sites.length}
                     </Text>
-                  </Box>
-                  <Box as="td" whiteSpace="nowrap" textAlign="right" px="6" py="4">
+                  </Td>
+                  <Td whiteSpace="nowrap" textAlign="right" px="6" py="4">
                     <Button
                       variant="ghost"
                       size="sm"
@@ -170,11 +176,11 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     >
                       View Details
                     </Button>
-                  </Box>
-                </Box>
+                  </Td>
+                </Tr>
               ))}
-            </Box>
-          </Box>
+            </Tbody>
+          </Table>
         </Box>
         
         {sortedAndFilteredClients.length === 0 && (
