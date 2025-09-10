@@ -68,7 +68,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
       <Container maxW="container.2xl" py="6">
         <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
         <Flex justify="center" align="center" py="20">
-          <Spinner size="xl" color="brand.500" />
+          <Spinner size="xl" color="blue.500" />
         </Flex>
       </Container>
     );
@@ -113,13 +113,13 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     variant="ghost"
                     size="sm"
                     onClick={() => setActiveFilter(tab.status)}
-                    color={activeFilter === tab.status ? 'brand.600' : 'text.secondary'}
+                    color={activeFilter === tab.status ? 'blue.600' : 'gray.500'}
                     borderBottom={activeFilter === tab.status ? '2px solid' : '2px solid transparent'}
-                    borderColor={activeFilter === tab.status ? 'brand.500' : 'transparent'}
+                    borderColor={activeFilter === tab.status ? 'blue.500' : 'transparent'}
                     rounded="0"
                     _hover={{
-                      color: activeFilter === tab.status ? 'brand.600' : 'brand.700',
-                      borderColor: activeFilter === tab.status ? 'brand.500' : 'gray.300'
+                      color: activeFilter === tab.status ? 'blue.600' : 'blue.700',
+                      borderColor: activeFilter === tab.status ? 'blue.500' : 'gray.300'
                     }}
                     px="3"
                     py="2"
@@ -148,10 +148,10 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   pl="10"
-                  borderColor="border.subtle"
+                  borderColor="gray.300"
                   _focus={{
-                    borderColor: 'brand.500',
-                    boxShadow: '0 0 0 1px var(--chakra-colors-brand-500)'
+                    borderColor: 'blue.500',
+                    boxShadow: '0 0 0 1px var(--chakra-colors-blue-500)'
                   }}
                 />
               </Box>
@@ -203,8 +203,8 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     <Button
                       variant="ghost"
                       size="sm"
-                      color="indigo.600"
-                      _hover={{ color: 'indigo.900' }}
+                      color="blue.600"
+                      _hover={{ color: 'blue.900' }}
                       onClick={() => onSelectClient(client)}
                     >
                       View Details
