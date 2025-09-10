@@ -56,7 +56,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
   } = useClientDashboardLogic(clients);
 
   return (
-    <Container maxW="screen.2xl" py="6">
+    <Container maxW="container.2xl" py="6">
       <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
       
       <Box overflow="hidden" rounded="lg" bg="white" shadow="md">
@@ -135,7 +135,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                   Sites
                 </Box>
                 <Box as="th" position="relative" px="6" py="3">
-                  <Text srOnly>View</Text>
+                  <Text position="absolute" left="-10000px" top="auto" w="1px" h="1px" overflow="hidden">View</Text>
                 </Box>
               </Box>
             </Box>
