@@ -201,9 +201,14 @@ export const ClientDetail = ({
                   borderColor="gray.200"
                   mb="8"
                 >
-                  <Text fontSize="lg" fontWeight="medium" color="gray.900" mb="4">
-                    License Management
-                  </Text>
+                  <Flex justify="space-between" align="center" mb="4">
+                    <Text fontSize="lg" fontWeight="medium" color="gray.900">
+                      License Management
+                    </Text>
+                    <Text fontSize="xs" color="gray.500">
+                      Last updated: January 15, 2024 by admin@techcorp.com
+                    </Text>
+                  </Flex>
                   <Flex
                     bg="slate.50"
                     rounded="lg"
@@ -258,8 +263,6 @@ export const ClientDetail = ({
                           fontSize="4xl"
                           fontWeight="bold"
                           color="slate.800"
-                          cursor="help"
-                          title="Last updated: January 15, 2024 by admin@techcorp.com"
                         >
                           {licenseCount}
                         </Text>
