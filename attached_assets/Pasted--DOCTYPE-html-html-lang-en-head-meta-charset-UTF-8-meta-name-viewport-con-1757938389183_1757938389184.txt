@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Licensed Products Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        @import url('https://rsms.me/inter/inter.css');
+    </style>
+    <script type="module">
+        import * as Lucide from 'https://cdn.skypack.dev/lucide-react';
+        window.LucideIcons = Lucide;
+    </script>
+</head>
+<body class="bg-gray-100 p-8">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, createElement } = React;
+
+        const mockData = {
+            client: {
+                name: 'Contoso Ltd.',
+                tenantId: 'contoso.onmicrosoft.com',
+            },
+            license: {
+                total: 50,
+            },
+            products: [
+                { id: 'webparts', name: 'WebParts Package', licensed: false, icon: 'LayoutGrid' },
+                { id: 'newsletter', name: 'Newsletter Templates', licensed: true, icon: 'Newspaper' },
+                { id: 'translation', name: 'Translation Tools', licensed: true, icon: 'Languages' },
+                { id: 'analytics', name: 'Advanced Analytics', licensed: false, icon: 'BarChartBig' },
+                { id: 'workflow', name: 'Workflow Automation', licensed: false, icon: 'Workflow' },
+                { id: 'security', name: 'Security Suite', licensed: true, icon: 'Shield' },
+            ]
+        };
+
+        const Icon = ({ name, ...props }) => {
+            if (!window.LucideIcons) return null;
+            const LucideIconComponent = window.LucideIcons[name];
+            if (!LucideIconComponent) return null;
+            return <LucideIconComponent {...props} />;
+        };
+
+        const ToggleSwitch = ({ enabled, setEnabled }) => {
+            return (
+                <button
+                    type="button"
+                    className={`${
+                        enabled ? 'bg-indigo-600' : 'bg-gray-200'
+                    } relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2`}
+                    role="switch"
+                    aria-checked={enabled}
+                    onClick={() => setEnabled(!enabled)}
+                >
+                    <span
+                        aria-hidden="true"
+                        className={`${
+                            enabled ? 'translate-x-5' : 'translate-x-0'
+                        } pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out`}
+                    ></span>
+                </button>
+            );
+        };
+
+        const LicensedProductsPage = () => {
+            const [products, setProducts] = useState(mockData.products);
+
+            const handleToggle = (productId) => {
+                setProducts(prevProducts =>
+                    prevProducts.map(p =>
+                        p.id === productId ? { ...p, licensed: !p.licensed } : p
+                    )
+                );
+            };
+
+            return (
+                <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-md">
+                    <div className="p-6">
+                        {/* Client Header */}
+                        <div>
+                            <h1 className="text-2xl font-bold text-gray-900">{mockData.client.name}</h1>
+                            <p className="text-sm text-gray-500">{mockData.client.tenantId}</p>
+                        </div>
+
+                        {/* Tabs */}
+                        <div className="mt-6">
+                            <div className="border-b border-gray-200">
+                                <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                                    <a href="#" className="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                                        Deployments
+                                    </a>
+                                    <a href="#" className="border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm" aria-current="page">
+                                        Licensed Products
+                                    </a>
+                                    <a href="#" className="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                                        Contacts
+                                    </a>
+                                    <a href="#" className="border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
+                                        Configuration
+                                    </a>
+                                </nav>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Main Content Area */}
+                    <div className="bg-gray-50 p-6 rounded-b-lg">
+                        <div className="bg-white p-8 rounded-lg border border-gray-200">
+                            <h2 className="text-xl font-semibold text-gray-800">Licensed Products</h2>
+                            <p className="mt-1 text-sm text-gray-600">Manage product licenses and view license usage for this client.</p>
+
+                            {/* License Management Section */}
+                            <div className="mt-8 pt-6 border-t border-gray-200">
+                                <h3 className="text-lg font-medium text-gray-900 mb-4">License Management</h3>
+                                <div className="bg-slate-50 rounded-lg p-6 flex justify-between items-center">
+                                    <div>
+                                        <p className="text-sm text-slate-500">Total Licenses</p>
+                                        <p className="text-4xl font-bold text-slate-800">{mockData.license.total}</p>
+                                    </div>
+                                    <button className="text-sm font-medium bg-white border border-slate-300 rounded-md px-4 py-2 hover:bg-slate-100 text-slate-700 transition-colors shadow-sm flex items-center">
+                                        <Icon name="Pencil" className="mr-2 h-4 w-4 text-slate-500" />
+                                        Edit Licenses
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            {/* Available Products Section */}
+                            <div className="mt-8 pt-6 border-t border-gray-200">
+                                 <h3 className="text-lg font-medium text-gray-900">Available Products</h3>
+                                 <div className="mt-4 rounded-lg border border-gray-200">
+                                    {products.map((product, index) => (
+                                        <div key={product.id} className="flex items-center justify-between p-4">
+                                            <div className="flex items-center">
+                                                <Icon name={product.icon} className="h-5 w-5 text-gray-400 mr-4" />
+                                                <span className="text-sm font-medium text-gray-700">{product.name}</span>
+                                            </div>
+                                            <ToggleSwitch enabled={product.licensed} setEnabled={() => handleToggle(product.id)} />
+                                        </div>
+                                    ))}
+                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+        
+        const domContainer = document.querySelector('#root');
+        const root = ReactDOM.createRoot(domContainer);
+        root.render(<LicensedProductsPage />);
+    </script>
+</body>
+</html>
+

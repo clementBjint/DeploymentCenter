@@ -1,5 +1,18 @@
 import { Box, Flex, Text, Button, Input, Container } from "@chakra-ui/react";
-import { ArrowLeft, Search, Edit3, Check, X } from "lucide-react";
+import { 
+  ArrowLeft, 
+  Search, 
+  Edit3, 
+  Check, 
+  X,
+  LayoutGrid,
+  Newspaper,
+  Languages,
+  BarChart3,
+  Workflow,
+  Shield,
+  Pencil
+} from "lucide-react";
 import { SiteDeployments } from "./SiteDeployments";
 import { ErrorModal } from "./ErrorModal";
 import { ReadOnlyToggleSwitch } from "./ReadOnlyToggleSwitch";
@@ -169,128 +182,182 @@ export const ClientDetail = ({
           )}
 
           {activeTab === "products" && (
-            <Box bg="white" rounded="lg" p="6" shadow="sm">
-              <Flex justify="space-between" align="flex-start" mb="6">
-                <Box>
-                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+            <Box bg="gray.50" rounded="lg" p="6">
+              <Box bg="white" rounded="lg" p="8" border="1px" borderColor="gray.200">
+                <Box mb="8">
+                  <Text fontSize="xl" fontWeight="semibold" color="gray.800">
                     Licensed Products
                   </Text>
-                  <Text mt="1" fontSize="sm" color="gray.500">
-                    Manage product licenses and view license usage for this
-                    client.
+                  <Text mt="1" fontSize="sm" color="gray.600">
+                    Manage product licenses and view license usage for this client.
                   </Text>
                 </Box>
-              </Flex>
 
-              {/* License Management Section */}
-              <Box
-                bg="gray.50"
-                p="4"
-                rounded="lg"
-                border="1px"
-                borderColor="gray.200"
-                mb="6"
-              >
-                <Flex justify="space-between" align="center" mb="3">
-                  <Text fontSize="md" fontWeight="semibold" color="gray.900">
+                {/* License Management Section */}
+                <Box
+                  mt="8"
+                  pt="6"
+                  borderTop="1px"
+                  borderColor="gray.200"
+                  mb="8"
+                >
+                  <Text fontSize="lg" fontWeight="medium" color="gray.900" mb="4">
                     License Management
                   </Text>
-                  {!isEditingLicenses && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={handleEditLicenses}
-                      color="indigo.600"
-                      _hover={{ color: "indigo.800", bg: "indigo.50" }}
-                      display="flex"
-                      alignItems="center"
-                      gap="2"
-                    >
-                      <Edit3 size={16} />
-                      Edit
-                    </Button>
-                  )}
-                </Flex>
-
-                <Flex justify="space-between" align="center">
-                  <Text fontSize="sm" color="gray.600">
-                    Total Licenses:
-                  </Text>
-                  {isEditingLicenses ? (
-                    <Flex align="center" gap="2">
-                      <Input
-                        type="number"
-                        value={tempLicenseCount}
-                        onChange={(e) =>
-                          setTempLicenseCount(parseInt(e.target.value) || 0)
-                        }
-                        min={1}
-                        max={1000}
-                        size="sm"
-                        w="80px"
-                      />
-                      <Button
-                        size="sm"
-                        colorScheme="green"
-                        onClick={handleSaveLicenses}
-                        minW="auto"
-                        p="1"
-                      >
-                        <Check size={14} />
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={handleCancelLicenseEdit}
-                        minW="auto"
-                        p="1"
-                      >
-                        <X size={14} />
-                      </Button>
-                    </Flex>
-                  ) : (
-                    <Box position="relative">
-                      <Text
-                        fontSize="sm"
-                        fontWeight="semibold"
-                        color="gray.900"
-                        cursor="help"
-                        textDecoration="underline"
-                        textDecorationStyle="dotted"
-                        textUnderlineOffset="2px"
-                        title="Last updated: January 15, 2024 by admin@techcorp.com"
-                      >
-                        {licenseCount}
-                      </Text>
-                    </Box>
-                  )}
-                </Flex>
-              </Box>
-
-              {/* Products List */}
-              <Box>
-                <Text fontSize="md" fontWeight="medium" color="gray.900" mb="4">
-                  Available Products
-                </Text>
-                {availableProducts?.map((product) => (
                   <Flex
-                    key={product.id}
+                    bg="slate.50"
+                    rounded="lg"
+                    p="6"
                     justify="space-between"
                     align="center"
-                    py="4"
-                    borderBottom="1px"
-                    borderColor="gray.200"
-                    _last={{ borderBottom: "none" }}
                   >
-                    <Text fontWeight="medium" color="gray.900">
-                      {product.name}
-                    </Text>
-                    <ReadOnlyToggleSwitch
-                      isChecked={product.licensed}
-                      testId={`switch-${product.id}`}
-                    />
+                    <Box>
+                      <Text fontSize="sm" color="slate.500">
+                        Total Licenses
+                      </Text>
+                      {isEditingLicenses ? (
+                        <Flex align="center" gap="3" mt="2">
+                          <Input
+                            type="number"
+                            value={tempLicenseCount}
+                            onChange={(e) =>
+                              setTempLicenseCount(parseInt(e.target.value) || 0)
+                            }
+                            min={1}
+                            max={1000}
+                            size="lg"
+                            w="120px"
+                            fontSize="3xl"
+                            fontWeight="bold"
+                            color="slate.800"
+                            textAlign="center"
+                          />
+                          <Flex direction="column" gap="1">
+                            <Button
+                              size="sm"
+                              colorScheme="green"
+                              onClick={handleSaveLicenses}
+                              minW="auto"
+                              p="2"
+                            >
+                              <Check size={14} />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={handleCancelLicenseEdit}
+                              minW="auto"
+                              p="2"
+                            >
+                              <X size={14} />
+                            </Button>
+                          </Flex>
+                        </Flex>
+                      ) : (
+                        <Text
+                          fontSize="4xl"
+                          fontWeight="bold"
+                          color="slate.800"
+                          cursor="help"
+                          title="Last updated: January 15, 2024 by admin@techcorp.com"
+                        >
+                          {licenseCount}
+                        </Text>
+                      )}
+                    </Box>
+                    {!isEditingLicenses && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={handleEditLicenses}
+                        bg="white"
+                        border="1px"
+                        borderColor="slate.300"
+                        color="slate.700"
+                        _hover={{ bg: "slate.100" }}
+                        shadow="sm"
+                        display="flex"
+                        alignItems="center"
+                        gap="2"
+                        px="4"
+                        py="2"
+                      >
+                        <Pencil size={16} />
+                        Edit Licenses
+                      </Button>
+                    )}
                   </Flex>
-                )) || null}
+                </Box>
+
+                {/* Available Products Section */}
+                <Box
+                  mt="8"
+                  pt="6"
+                  borderTop="1px"
+                  borderColor="gray.200"
+                >
+                  <Text fontSize="lg" fontWeight="medium" color="gray.900" mb="4">
+                    Available Products
+                  </Text>
+                  <Box
+                    rounded="lg"
+                    border="1px"
+                    borderColor="gray.200"
+                    overflow="hidden"
+                  >
+                    {availableProducts?.map((product, index) => {
+                      const getProductIcon = (productId: string) => {
+                        switch (productId) {
+                          case 'webparts':
+                            return <LayoutGrid size={20} />;
+                          case 'newsletter':
+                            return <Newspaper size={20} />;
+                          case 'translation':
+                            return <Languages size={20} />;
+                          case 'analytics':
+                            return <BarChart3 size={20} />;
+                          case 'workflow':
+                            return <Workflow size={20} />;
+                          case 'security':
+                            return <Shield size={20} />;
+                          default:
+                            return <LayoutGrid size={20} />;
+                        }
+                      };
+
+                      return (
+                        <Flex
+                          key={product.id}
+                          align="center"
+                          justify="space-between"
+                          p="4"
+                          borderBottom={index < (availableProducts.length - 1) ? "1px" : "none"}
+                          borderColor="gray.200"
+                          _hover={{ bg: "gray.50" }}
+                          transition="background 0.2s"
+                        >
+                          <Flex align="center" gap="4">
+                            <Box color="gray.400">
+                              {getProductIcon(product.id)}
+                            </Box>
+                            <Text 
+                              fontSize="sm" 
+                              fontWeight="medium" 
+                              color="gray.700"
+                              data-testid={`text-product-${product.id}`}
+                            >
+                              {product.name}
+                            </Text>
+                          </Flex>
+                          <ReadOnlyToggleSwitch
+                            isChecked={product.licensed}
+                            testId={`switch-${product.id}`}
+                          />
+                        </Flex>
+                      );
+                    }) || null}
+                  </Box>
+                </Box>
               </Box>
             </Box>
           )}
