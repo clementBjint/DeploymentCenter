@@ -12,26 +12,26 @@ export const StatusBadge = ({ status }: StatusBadgeProps) => {
     'error': { 
       text: 'Error', 
       icon: XCircle, 
-      bg: 'red.100', 
-      textColor: 'red.700' 
+      bg: 'var(--destructive)', 
+      textColor: 'var(--destructive-foreground)' 
     },
     'outdated': { 
       text: 'Outdated', 
       icon: AlertTriangle, 
-      bg: 'orange.100', 
-      textColor: 'orange.700' 
+      bg: 'var(--primary)', 
+      textColor: 'var(--primary-foreground)' 
     },
     'up-to-date': { 
       text: 'Up-to-date', 
       icon: CheckCircle, 
-      bg: 'green.100', 
-      textColor: 'green.700' 
+      bg: 'var(--accent)', 
+      textColor: 'var(--accent-foreground)' 
     },
     'in-progress': { 
       text: 'In Progress', 
       icon: RefreshCw, 
-      bg: 'blue.100', 
-      textColor: 'blue.700' 
+      bg: 'var(--muted)', 
+      textColor: 'var(--muted-foreground)' 
     },
   };
 

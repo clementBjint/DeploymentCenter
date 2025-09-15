@@ -12,13 +12,13 @@ interface HeaderProps {
 const NotificationBadge = ({ count, onClick }: { count: number; onClick?: () => void }) => (
   <Button
     rounded="full"
-    bg="gray.100"
-    color="gray.600"
+    bg="var(--muted)"
+    color="var(--muted-foreground)"
     p="2"
     minW="auto"
     h="auto"
     position="relative"
-    _hover={{ bg: "gray.200", color: "gray.700" }}
+    _hover={{ bg: "var(--accent)", color: "var(--accent-foreground)" }}
     onClick={onClick}
     aria-label={`Notifications ${count > 0 ? `(${count})` : ''}`}
   >
@@ -28,8 +28,8 @@ const NotificationBadge = ({ count, onClick }: { count: number; onClick?: () => 
         position="absolute"
         top="-1"
         right="-1"
-        bg="red.500"
-        color="white"
+        bg="var(--destructive)"
+        color="var(--destructive-foreground)"
         rounded="full"
         fontSize="xs"
         fontWeight="bold"
@@ -53,18 +53,18 @@ const UserProfile = ({ user, onProfileClick }: { user: { name: string; avatar?: 
     cursor="pointer" 
     p="1" 
     rounded="md" 
-    _hover={{ bg: "gray.50" }}
+    _hover={{ bg: "var(--muted)" }}
     onClick={onProfileClick}
   >
     <Image 
       alt={`${user.name} avatar`}
-      src={user.avatar || `https://placehold.co/32x32/9333ea/ffffff?text=${encodeURIComponent(user.initials)}`}
+      src={user.avatar || `https://placehold.co/32x32/f9c34e/141817?text=${encodeURIComponent(user.initials)}`}
       w="8" 
       h="8" 
       rounded="full" 
       objectFit="cover"
     />
-    <Text fontSize="sm" fontWeight="medium" color="gray.700">
+    <Text fontSize="sm" fontWeight="medium" color="var(--foreground)">
       {user.name}
     </Text>
   </Flex>
@@ -88,7 +88,7 @@ export const Header = ({
   };
 
   return (
-    <Box as="header" bg="white" shadow="sm">
+    <Box as="header" bg="var(--background)" shadow="sm" borderBottom="1px" borderColor="var(--border)">
       <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
         <Flex h="16" align="center" justify="space-between">
           <Flex align="center" gap="4">
@@ -97,7 +97,7 @@ export const Header = ({
               alt={logoAlt}
               h="8"
             />
-            <Text fontSize="xl" fontWeight="semibold" color="gray.700">
+            <Text fontSize="xl" fontWeight="semibold" color="var(--foreground)">
               {appTitle}
             </Text>
           </Flex>

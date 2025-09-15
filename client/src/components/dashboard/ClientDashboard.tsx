@@ -31,12 +31,14 @@ const SortableHeader = ({
   title: string; 
   onSort: (key: SortableClientKeys) => void;
 }) => (
-  <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+  <Box as="th" color="var(--muted-foreground)" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
     <Button 
       variant="ghost" 
       size="xs" 
       p="0"
       fontWeight="medium"
+      color="var(--muted-foreground)"
+      _hover={{ color: "var(--foreground)" }}
       onClick={() => onSort(columnKey)} 
       display="flex"
       alignItems="center"
@@ -66,9 +68,9 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
   if (isLoading) {
     return (
       <Container maxW="container.2xl" py="6">
-        <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
+        <Text fontSize="2xl" fontWeight="bold" color="var(--foreground)" mb="6">Client Dashboard</Text>
         <Flex justify="center" align="center" py="20">
-          <Spinner size="xl" color="blue.500" />
+          <Spinner size="xl" color="var(--accent)" />
         </Flex>
       </Container>
     );
@@ -78,14 +80,14 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
   if (error) {
     return (
       <Container maxW="container.2xl" py="6">
-        <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
-        <Alert.Root status="error" rounded="lg">
+        <Text fontSize="2xl" fontWeight="bold" color="var(--foreground)" mb="6">Client Dashboard</Text>
+        <Alert.Root status="error" rounded="lg" bg="var(--destructive)" color="var(--destructive-foreground)">
           <AlertTriangle size={20} />
           <Box>
             <Text fontWeight="bold">Error loading clients</Text>
             <Text>{error}</Text>
           </Box>
-          <Button ml="auto" variant="outline" onClick={refetchClients}>
+          <Button ml="auto" variant="outline" borderColor="var(--destructive-foreground)" color="var(--destructive-foreground)" _hover={{ bg: "var(--destructive-foreground)", color: "var(--destructive)" }} onClick={refetchClients}>
             Try Again
           </Button>
         </Alert.Root>
@@ -95,9 +97,9 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
 
   return (
     <Container maxW="container.2xl" py="6">
-      <Text fontSize="2xl" fontWeight="bold" color="gray.800" mb="6">Client Dashboard</Text>
+      <Text fontSize="2xl" fontWeight="bold" color="var(--foreground)" mb="6">Client Dashboard</Text>
       
-      <Box overflow="hidden" rounded="lg" bg="white" shadow="md">
+      <Box overflow="hidden" rounded="lg" bg="var(--card)" shadow="md" border="1px" borderColor="var(--border)">
         <Box p="4">
           <Flex 
             direction={{ base: 'column', sm: 'row' }} 
@@ -105,7 +107,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
             align={{ base: 'stretch', sm: 'center' }} 
             justify="space-between"
           >
-            <Box borderBottom={{ base: '1px', sm: '0' }} borderColor="gray.200" pb={{ base: '4', sm: '0' }}>
+            <Box borderBottom={{ base: '1px', sm: '0' }} borderColor="var(--border)" pb={{ base: '4', sm: '0' }}>
               <Flex gap="6">
                 {filterTabs.map(tab => (
                   <Button
@@ -113,13 +115,13 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     variant="ghost"
                     size="sm"
                     onClick={() => setActiveFilter(tab.status)}
-                    color={activeFilter === tab.status ? 'blue.600' : 'gray.500'}
+                    color={activeFilter === tab.status ? 'var(--accent-foreground)' : 'var(--muted-foreground)'}
                     borderBottom={activeFilter === tab.status ? '2px solid' : '2px solid transparent'}
-                    borderColor={activeFilter === tab.status ? 'blue.500' : 'transparent'}
+                    borderColor={activeFilter === tab.status ? 'var(--accent)' : 'transparent'}
                     rounded="0"
                     _hover={{
-                      color: activeFilter === tab.status ? 'blue.600' : 'blue.700',
-                      borderColor: activeFilter === tab.status ? 'blue.500' : 'gray.300'
+                      color: activeFilter === tab.status ? 'var(--accent-foreground)' : 'var(--foreground)',
+                      borderColor: activeFilter === tab.status ? 'var(--accent)' : 'var(--border)'
                     }}
                     px="3"
                     py="2"
@@ -139,7 +141,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     left: '12px',
                     top: '50%',
                     transform: 'translateY(-50%)',
-                    color: '#9ca3af',
+                    color: 'var(--muted-foreground)',
                     pointerEvents: 'none'
                   }} 
                 />
@@ -148,10 +150,13 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   pl="10"
-                  borderColor="gray.300"
+                  bg="var(--background)"
+                  borderColor="var(--border)"
+                  color="var(--foreground)"
+                  _placeholder={{ color: 'var(--muted-foreground)' }}
                   _focus={{
-                    borderColor: 'blue.500',
-                    boxShadow: '0 0 0 1px var(--chakra-colors-blue-500)'
+                    borderColor: 'var(--ring)',
+                    boxShadow: '0 0 0 1px var(--ring)'
                   }}
                 />
               </Box>
@@ -161,16 +166,16 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
         
         <Box overflowX="auto">
           <Box as="table" w="full">
-            <Box as="thead" bg="gray.50">
+            <Box as="thead" bg="var(--muted)">
               <Box as="tr">
                 <SortableHeader columnKey="name" title="Client" onSort={requestSort} />
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                <Box as="th" color="var(--muted-foreground)" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Tenant ID
                 </Box>
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                <Box as="th" color="var(--muted-foreground)" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Status
                 </Box>
-                <Box as="th" color="gray.500" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
+                <Box as="th" color="var(--muted-foreground)" fontSize="xs" fontWeight="medium" textTransform="uppercase" letterSpacing="wider" px="6" py="3" textAlign="left">
                   Sites
                 </Box>
                 <Box as="th" position="relative" px="6" py="3">
@@ -178,16 +183,16 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                 </Box>
               </Box>
             </Box>
-            <Box as="tbody" bg="white">
+            <Box as="tbody" bg="var(--card)">
               {sortedAndFilteredClients.map(client => (
-                <Box as="tr" key={client.id} _hover={{ bg: 'gray.50' }}>
+                <Box as="tr" key={client.id} _hover={{ bg: 'var(--muted)' }}>
                   <Box as="td" whiteSpace="nowrap" px="6" py="4">
-                    <Text fontSize="sm" fontWeight="medium" color="gray.900">
+                    <Text fontSize="sm" fontWeight="medium" color="var(--foreground)">
                       {client.name}
                     </Text>
                   </Box>
                   <Box as="td" whiteSpace="nowrap" px="6" py="4">
-                    <Text fontSize="sm" color="gray.500">
+                    <Text fontSize="sm" color="var(--muted-foreground)">
                       {client.tenantId}
                     </Text>
                   </Box>
@@ -195,7 +200,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     <StatusBadge status={client.overallStatus} />
                   </Box>
                   <Box as="td" whiteSpace="nowrap" px="6" py="4">
-                    <Text fontSize="sm" color="gray.500">
+                    <Text fontSize="sm" color="var(--muted-foreground)">
                       {client.sites.length}
                     </Text>
                   </Box>
@@ -203,8 +208,8 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
                     <Button
                       variant="ghost"
                       size="sm"
-                      color="blue.600"
-                      _hover={{ color: 'blue.900' }}
+                      color="var(--accent-foreground)"
+                      _hover={{ color: 'var(--foreground)', bg: 'var(--accent)' }}
                       onClick={() => onSelectClient(client)}
                     >
                       View Details
@@ -218,7 +223,7 @@ export const ClientDashboard = ({ clients, onSelectClient, onAddClient }: Client
         
         {sortedAndFilteredClients.length === 0 && (
           <Box p="6" textAlign="center">
-            <Text fontSize="sm" color="gray.500">
+            <Text fontSize="sm" color="var(--muted-foreground)">
               No clients match the current filter.
             </Text>
           </Box>

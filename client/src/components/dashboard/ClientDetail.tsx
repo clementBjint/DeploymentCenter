@@ -86,8 +86,8 @@ export const ClientDetail = ({
           size="sm"
           onClick={onBack}
           mb="4"
-          color="indigo.600"
-          _hover={{ color: "indigo.800" }}
+          color="var(--accent-foreground)"
+          _hover={{ color: "var(--foreground)" }}
           display="flex"
           alignItems="center"
           gap="2"
@@ -97,30 +97,30 @@ export const ClientDetail = ({
           Back to Dashboard
         </Button>
 
-        <Box bg="white" rounded="lg" p="6" shadow="sm">
-          <Text fontSize="2xl" fontWeight="bold" color="gray.800">
+        <Box bg="var(--card)" rounded="lg" p="6" shadow="sm" border="1px" borderColor="var(--border)">
+          <Text fontSize="2xl" fontWeight="bold" color="var(--foreground)">
             {client.name}
           </Text>
-          <Text fontSize="sm" color="gray.500">
+          <Text fontSize="sm" color="var(--muted-foreground)">
             {client.tenantId}
           </Text>
         </Box>
       </Box>
 
       <Box mt="6">
-        <Box borderBottom="1px" borderColor="gray.200">
+        <Box borderBottom="1px" borderColor="var(--border)">
           <Flex as="nav" gap="8">
             {tabs.map((tab) => (
               <Button
                 key={tab.key}
                 variant="ghost"
                 onClick={() => setActiveTab(tab.key)}
-                color={activeTab === tab.key ? "indigo.600" : "gray.500"}
+                color={activeTab === tab.key ? "var(--accent-foreground)" : "var(--muted-foreground)"}
                 borderBottom={
                   activeTab === tab.key ? "2px solid" : "2px solid transparent"
                 }
                 borderColor={
-                  activeTab === tab.key ? "indigo.500" : "transparent"
+                  activeTab === tab.key ? "var(--accent)" : "transparent"
                 }
                 rounded="0"
                 py="4"
@@ -128,9 +128,9 @@ export const ClientDetail = ({
                 fontSize="sm"
                 fontWeight="medium"
                 _hover={{
-                  color: activeTab === tab.key ? "indigo.600" : "gray.700",
+                  color: activeTab === tab.key ? "var(--accent-foreground)" : "var(--foreground)",
                   borderColor:
-                    activeTab === tab.key ? "indigo.500" : "gray.300",
+                    activeTab === tab.key ? "var(--accent)" : "var(--border)",
                 }}
               >
                 {tab.label}
@@ -150,7 +150,7 @@ export const ClientDetail = ({
                     left: "12px",
                     top: "50%",
                     transform: "translateY(-50%)",
-                    color: "#A0AEC0",
+                    color: "var(--muted-foreground)",
                     pointerEvents: "none",
                   }}
                 />
@@ -159,10 +159,13 @@ export const ClientDetail = ({
                   value={siteSearchTerm}
                   onChange={(e) => setSiteSearchTerm(e.target.value)}
                   pl="10"
-                  borderColor="gray.300"
+                  bg="var(--background)"
+                  borderColor="var(--border)"
+                  color="var(--foreground)"
+                  _placeholder={{ color: "var(--muted-foreground)" }}
                   _focus={{
-                    borderColor: "indigo.500",
-                    boxShadow: "0 0 0 1px indigo.500",
+                    borderColor: "var(--ring)",
+                    boxShadow: "0 0 0 1px var(--ring)",
                   }}
                 />
               </Box>
@@ -183,40 +186,40 @@ export const ClientDetail = ({
 
           {activeTab === "products" && (
             <Container maxW="container.xl" p="0">
-              <Box bg="white" rounded="lg" shadow="md" overflow="hidden">
+              <Box bg="var(--card)" rounded="lg" shadow="md" overflow="hidden" border="1px" borderColor="var(--border)">
                 {/* Header Section */}
-                <Box p="6" borderBottom="1px" borderColor="gray.200">
-                  <Text fontSize="xl" fontWeight="semibold" color="gray.800">
+                <Box p="6" borderBottom="1px" borderColor="var(--border)">
+                  <Text fontSize="xl" fontWeight="semibold" color="var(--foreground)">
                     Licensed Products
                   </Text>
-                  <Text mt="1" fontSize="sm" color="gray.600">
+                  <Text mt="1" fontSize="sm" color="var(--muted-foreground)">
                     Manage product licenses and view license usage for this client.
                   </Text>
                 </Box>
 
                 {/* Main Content Area */}
-                <Box bg="gray.50" p="6">
-                  <Box bg="white" p="8" rounded="lg" border="1px" borderColor="gray.200">
+                <Box bg="var(--muted)" p="6">
+                  <Box bg="var(--card)" p="8" rounded="lg" border="1px" borderColor="var(--border)">
                     {/* License Management Section */}
                     <Box mb="8">
                       <Flex justify="space-between" align="center" mb="4">
-                        <Text fontSize="lg" fontWeight="medium" color="gray.900">
+                        <Text fontSize="lg" fontWeight="medium" color="var(--foreground)">
                           License Management
                         </Text>
-                        <Text fontSize="xs" color="gray.500">
+                        <Text fontSize="xs" color="var(--muted-foreground)">
                           Last updated: January 15, 2024 by admin@techcorp.com
                         </Text>
                       </Flex>
                       <Box
-                        bg="gray.50"
+                        bg="var(--muted)"
                         rounded="lg"
                         p="6"
                         border="1px"
-                        borderColor="gray.100"
+                        borderColor="var(--border)"
                       >
                         <Flex justify="space-between" align="center">
                           <Box>
-                            <Text fontSize="sm" color="gray.500" mb="1">
+                            <Text fontSize="sm" color="var(--muted-foreground)" mb="1">
                               Total Licenses
                             </Text>
                             {isEditingLicenses ? (
@@ -233,14 +236,17 @@ export const ClientDetail = ({
                                   w="120px"
                                   fontSize="3xl"
                                   fontWeight="bold"
-                                  color="gray.800"
+                                  color="var(--foreground)"
                                   textAlign="center"
-                                  bg="white"
+                                  bg="var(--background)"
+                                  borderColor="var(--border)"
                                 />
                                 <Flex direction="column" gap="1">
                                   <Button
                                     size="sm"
-                                    colorScheme="green"
+                                    bg="var(--primary)"
+                                    color="var(--primary-foreground)"
+                                    _hover={{ bg: "var(--primary)", opacity: 0.8 }}
                                     onClick={handleSaveLicenses}
                                     minW="auto"
                                     p="2"
@@ -250,6 +256,8 @@ export const ClientDetail = ({
                                   <Button
                                     size="sm"
                                     variant="ghost"
+                                    color="var(--muted-foreground)"
+                                    _hover={{ color: "var(--foreground)" }}
                                     onClick={handleCancelLicenseEdit}
                                     minW="auto"
                                     p="2"
@@ -262,7 +270,7 @@ export const ClientDetail = ({
                               <Text
                                 fontSize="4xl"
                                 fontWeight="bold"
-                                color="gray.800"
+                                color="var(--foreground)"
                                 lineHeight="1"
                               >
                                 {licenseCount}
@@ -274,11 +282,11 @@ export const ClientDetail = ({
                               size="sm"
                               variant="outline"
                               onClick={handleEditLicenses}
-                              bg="white"
+                              bg="var(--background)"
                               border="1px"
-                              borderColor="gray.300"
-                              color="gray.700"
-                              _hover={{ bg: "gray.100" }}
+                              borderColor="var(--border)"
+                              color="var(--foreground)"
+                              _hover={{ bg: "var(--muted)" }}
                               shadow="sm"
                               display="flex"
                               alignItems="center"
@@ -296,15 +304,15 @@ export const ClientDetail = ({
                     </Box>
 
                     {/* Available Products Section */}
-                    <Box borderTop="1px" borderColor="gray.200" pt="8">
-                      <Text fontSize="lg" fontWeight="medium" color="gray.900" mb="4">
+                    <Box borderTop="1px" borderColor="var(--border)" pt="8">
+                      <Text fontSize="lg" fontWeight="medium" color="var(--foreground)" mb="4">
                         Available Products
                       </Text>
                       <Box
-                        bg="white"
+                        bg="var(--card)"
                         rounded="lg"
                         border="1px"
-                        borderColor="gray.200"
+                        borderColor="var(--border)"
                         overflow="hidden"
                       >
                         {availableProducts?.map((product, index) => {
@@ -334,18 +342,18 @@ export const ClientDetail = ({
                               justify="space-between"
                               p="5"
                               borderBottom={index < (availableProducts.length - 1) ? "1px" : "none"}
-                              borderColor="gray.200"
-                              _hover={{ bg: "gray.50" }}
+                              borderColor="var(--border)"
+                              _hover={{ bg: "var(--muted)" }}
                               transition="all 0.2s"
                               cursor="default"
                             >
                               <Flex align="center" gap="4">
                                 <Box 
-                                  color="gray.400" 
+                                  color="var(--muted-foreground)" 
                                   p="2"
                                   rounded="md"
-                                  bg="gray.50"
-                                  _hover={{ bg: "gray.100" }}
+                                  bg="var(--muted)"
+                                  _hover={{ bg: "var(--accent)", color: "var(--accent-foreground)" }}
                                   transition="background 0.2s"
                                 >
                                   {getProductIcon(product.id)}
@@ -353,7 +361,7 @@ export const ClientDetail = ({
                                 <Text 
                                   fontSize="sm" 
                                   fontWeight="medium" 
-                                  color="gray.700"
+                                  color="var(--foreground)"
                                   data-testid={`text-product-${product.id}`}
                                 >
                                   {product.name}
@@ -375,12 +383,12 @@ export const ClientDetail = ({
           )}
 
           {activeTab === "contacts" && (
-            <Box bg="white" rounded="lg" p="6" shadow="sm">
+            <Box bg="var(--card)" rounded="lg" p="6" shadow="sm" border="1px" borderColor="var(--border)">
               <Box mb="4">
-                <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                <Text fontSize="lg" fontWeight="semibold" color="var(--foreground)">
                   Notification Contacts
                 </Text>
-                <Text mt="1" fontSize="sm" color="gray.500">
+                <Text mt="1" fontSize="sm" color="var(--muted-foreground)">
                   This list is read-only and automatically synced from HubSpot
                   contacts.
                 </Text>
@@ -394,25 +402,25 @@ export const ClientDetail = ({
                     align="center"
                     py="4"
                     borderBottom="1px"
-                    borderColor="gray.200"
+                    borderColor="var(--border)"
                     _last={{ borderBottom: "none" }}
                   >
                     <Box>
-                      <Text fontWeight="medium" color="gray.900">
+                      <Text fontWeight="medium" color="var(--foreground)">
                         {contact.name}
                       </Text>
-                      <Text fontSize="sm" color="gray.500">
+                      <Text fontSize="sm" color="var(--muted-foreground)">
                         {contact.email}
                       </Text>
                     </Box>
                     <Box
-                      bg="gray.100"
+                      bg="var(--muted)"
                       px="3"
                       py="1"
                       rounded="full"
                       fontSize="xs"
                       fontWeight="medium"
-                      color="gray.600"
+                      color="var(--muted-foreground)"
                     >
                       {contact.role}
                     </Box>
@@ -423,13 +431,13 @@ export const ClientDetail = ({
           )}
 
           {activeTab === "config" && (
-            <Box bg="white" rounded="lg" p="6" shadow="sm">
+            <Box bg="var(--card)" rounded="lg" p="6" shadow="sm" border="1px" borderColor="var(--border)">
               <Flex justify="space-between" align="center" mb="4">
                 <Box>
-                  <Text fontSize="lg" fontWeight="semibold" color="gray.900">
+                  <Text fontSize="lg" fontWeight="semibold" color="var(--foreground)">
                     Deployment Configuration
                   </Text>
-                  <Text mt="1" fontSize="sm" color="gray.500">
+                  <Text mt="1" fontSize="sm" color="var(--muted-foreground)">
                     Core variables for this client's deployment.
                   </Text>
                 </Box>
@@ -438,8 +446,8 @@ export const ClientDetail = ({
                     size="sm"
                     variant="ghost"
                     onClick={handleEditConfig}
-                    color="indigo.600"
-                    _hover={{ color: "indigo.800", bg: "indigo.50" }}
+                    color="var(--accent-foreground)"
+                    _hover={{ color: "var(--foreground)", bg: "var(--accent)" }}
                     display="flex"
                     alignItems="center"
                     gap="2"
@@ -452,7 +460,9 @@ export const ClientDetail = ({
                   <Flex gap="2">
                     <Button
                       size="sm"
-                      colorScheme="green"
+                      bg="var(--primary)"
+                      color="var(--primary-foreground)"
+                      _hover={{ bg: "var(--primary)", opacity: 0.8 }}
                       onClick={handleSaveConfig}
                     >
                       <Check size={14} />
@@ -461,6 +471,8 @@ export const ClientDetail = ({
                     <Button
                       size="sm"
                       variant="ghost"
+                      color="var(--muted-foreground)"
+                      _hover={{ color: "var(--foreground)" }}
                       onClick={handleCancelConfigEdit}
                     >
                       <X size={14} />
@@ -476,9 +488,9 @@ export const ClientDetail = ({
                   align="center"
                   py="3"
                   borderBottom="1px"
-                  borderColor="gray.200"
+                  borderColor="var(--border)"
                 >
-                  <Text fontSize="sm" fontWeight="medium" color="gray.500">
+                  <Text fontSize="sm" fontWeight="medium" color="var(--muted-foreground)">
                     Tenant Name
                   </Text>
                   {isEditingConfig ? (
@@ -493,9 +505,12 @@ export const ClientDetail = ({
                       size="sm"
                       w="200px"
                       fontFamily="mono"
+                      bg="var(--background)"
+                      borderColor="var(--border)"
+                      color="var(--foreground)"
                     />
                   ) : (
-                    <Text fontSize="sm" color="gray.900" fontFamily="mono">
+                    <Text fontSize="sm" color="var(--foreground)" fontFamily="mono">
                       {client.config.tenantName}
                     </Text>
                   )}
@@ -506,16 +521,18 @@ export const ClientDetail = ({
                   align="center"
                   py="3"
                   borderBottom="1px"
-                  borderColor="gray.200"
+                  borderColor="var(--border)"
                 >
-                  <Text fontSize="sm" fontWeight="medium" color="gray.500">
+                  <Text fontSize="sm" fontWeight="medium" color="var(--muted-foreground)">
                     Deployments Active
                   </Text>
                   {isEditingConfig ? (
                     <Button
                       size="sm"
-                      colorScheme={tempConfig.isActive ? "green" : "red"}
-                      variant={tempConfig.isActive ? "solid" : "outline"}
+                      bg={tempConfig.isActive ? "var(--primary)" : "var(--destructive)"}
+                      color={tempConfig.isActive ? "var(--primary-foreground)" : "var(--destructive-foreground)"}
+                      variant="solid"
+                      _hover={{ opacity: 0.8 }}
                       onClick={() =>
                         setTempConfig((prev) => ({
                           ...prev,
@@ -536,8 +553,8 @@ export const ClientDetail = ({
                       rounded="full"
                       fontSize="xs"
                       fontWeight="semibold"
-                      bg={client.config.isActive ? "green.100" : "red.100"}
-                      color={client.config.isActive ? "green.800" : "red.800"}
+                      bg={client.config.isActive ? "var(--primary)" : "var(--destructive)"}
+                      color={client.config.isActive ? "var(--primary-foreground)" : "var(--destructive-foreground)"}
                     >
                       {client.config.isActive ? "Yes" : "No"}
                     </Box>
@@ -548,18 +565,20 @@ export const ClientDetail = ({
                   <Text
                     fontSize="sm"
                     fontWeight="medium"
-                    color="gray.500"
+                    color="var(--muted-foreground)"
                     mb="2"
                   >
                     Deployment Sites (App Catalogs)
                   </Text>
                   <Box
-                    bg="gray.50"
+                    bg="var(--muted)"
                     p="3"
                     rounded="md"
                     fontSize="xs"
                     fontFamily="mono"
-                    color="gray.900"
+                    color="var(--foreground)"
+                    border="1px"
+                    borderColor="var(--border)"
                   >
                     {client.sites.map((site) => (
                       <Box key={site.id} mb="1">
