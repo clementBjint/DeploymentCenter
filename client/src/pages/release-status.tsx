@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box } from '@chakra-ui/react';
+import { Box, Flex } from '@chakra-ui/react';
 import { Link } from 'wouter';
 import { 
   ArrowLeft, 
@@ -12,6 +12,7 @@ import {
   Search
 } from 'lucide-react';
 import { Header } from '../components/dashboard/Header';
+import { Sidebar } from '../components/layout/Sidebar';
 
 const mockData = {
   'webparts': {
@@ -130,9 +131,11 @@ export default function ReleaseStatus() {
   return (
     <Box minH="100vh" bg="gray.50">
       <Header />
-
-      {/* Main Content */}
-      <main className="py-10">
+      <Flex>
+        <Sidebar />
+        <Box flex="1" minH="calc(100vh - 4rem)">
+          {/* Main Content */}
+          <main className="py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Page Header */}
           <div className="mb-8">
@@ -347,6 +350,8 @@ export default function ReleaseStatus() {
           </div>
         </div>
       </main>
+        </Box>
+      </Flex>
     </Box>
   );
 }

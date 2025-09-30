@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Box } from "@chakra-ui/react";
+import { Box, Flex } from "@chakra-ui/react";
 import { useToast } from "@/hooks/use-toast";
 import { Header } from "../components/dashboard/Header";
+import { Sidebar } from "../components/layout/Sidebar";
 import { ClientDashboard } from "../components/dashboard/ClientDashboard";
 import { ClientDetail } from "../components/dashboard/ClientDetail";
 import { AddClientModal } from "../components/dashboard/AddClientModal";
@@ -79,26 +80,30 @@ function DashboardContent() {
   return (
     <Box minH="100vh" bg="gray.50">
       <Header />
-      
-      {!selectedClient ? (
-        <ClientDashboard 
-          clients={clients}
-          onSelectClient={handleSelectClient}
-          onAddClient={() => setIsAddClientModalOpen(true)}
-        />
-      ) : (
-        <ClientDetail 
-          client={selectedClient}
-          onBack={goBackToDashboard}
-          updateClientData={updateClientData}
-        />
-      )}
+      <Flex>
+        <Sidebar />
+        <Box flex="1" minH="calc(100vh - 4rem)">
+          {!selectedClient ? (
+            <ClientDashboard 
+              clients={clients}
+              onSelectClient={handleSelectClient}
+              onAddClient={() => setIsAddClientModalOpen(true)}
+            />
+          ) : (
+            <ClientDetail 
+              client={selectedClient}
+              onBack={goBackToDashboard}
+              updateClientData={updateClientData}
+            />
+          )}
 
-      <AddClientModal
-        isOpen={isAddClientModalOpen}
-        onClose={() => setIsAddClientModalOpen(false)}
-        onSubmit={handleAddClient}
-      />
+          <AddClientModal
+            isOpen={isAddClientModalOpen}
+            onClose={() => setIsAddClientModalOpen(false)}
+            onSubmit={handleAddClient}
+          />
+        </Box>
+      </Flex>
     </Box>
   );
 }
