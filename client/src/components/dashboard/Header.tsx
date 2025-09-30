@@ -95,15 +95,59 @@ export const Header = ({
     <Box as="header" bg="var(--background)" shadow="sm" borderBottom="1px" borderColor="var(--border)" position="sticky" top="0" zIndex="10">
       <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
         <Flex h="16" align="center" justify="space-between">
-          <Flex align="center" gap="4">
-            <Image 
-              src={logoSrc}
-              alt={logoAlt}
-              h="8"
-            />
-            <Text fontSize="xl" fontWeight="semibold" color="var(--foreground)">
-              {appTitle}
-            </Text>
+          <Flex align="center" gap="8">
+            <Flex align="center" gap="4">
+              <Image 
+                src={logoSrc}
+                alt={logoAlt}
+                h="8"
+              />
+              <Text fontSize="xl" fontWeight="semibold" color="var(--foreground)">
+                {appTitle}
+              </Text>
+            </Flex>
+            
+            {/* Navigation Links */}
+            <Flex gap="2" as="nav" display={{ base: 'none', md: 'flex' }}>
+              <Link href="/">
+                <Flex
+                  align="center"
+                  gap="2"
+                  px="3"
+                  py="2"
+                  fontSize="sm"
+                  fontWeight="medium"
+                  rounded="md"
+                  cursor="pointer"
+                  color={isActive('/') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
+                  bg={isActive('/') ? 'var(--primary)' : 'transparent'}
+                  _hover={{ bg: isActive('/') ? 'var(--primary)' : 'var(--muted)' }}
+                  transition="all 0.2s"
+                >
+                  <Users size={16} />
+                  <Text>Client Dashboard</Text>
+                </Flex>
+              </Link>
+              <Link href="/release-status">
+                <Flex
+                  align="center"
+                  gap="2"
+                  px="3"
+                  py="2"
+                  fontSize="sm"
+                  fontWeight="medium"
+                  rounded="md"
+                  cursor="pointer"
+                  color={isActive('/release-status') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
+                  bg={isActive('/release-status') ? 'var(--primary)' : 'transparent'}
+                  _hover={{ bg: isActive('/release-status') ? 'var(--primary)' : 'var(--muted)' }}
+                  transition="all 0.2s"
+                >
+                  <PackageCheck size={16} />
+                  <Text>Release Status</Text>
+                </Flex>
+              </Link>
+            </Flex>
           </Flex>
           
           <Flex align="center" gap="4">
@@ -117,52 +161,6 @@ export const Header = ({
             />
           </Flex>
         </Flex>
-      </Box>
-      
-      {/* Main Navigation */}
-      <Box bg="var(--background)" borderBottom="1px" borderColor="var(--border)">
-        <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
-          <Flex gap="4" as="nav">
-            <Link href="/">
-              <Flex
-                align="center"
-                gap="2"
-                px="3"
-                py="2"
-                fontSize="sm"
-                fontWeight="medium"
-                rounded="md"
-                cursor="pointer"
-                color={isActive('/') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
-                bg={isActive('/') ? 'var(--primary)' : 'transparent'}
-                _hover={{ bg: isActive('/') ? 'var(--primary)' : 'var(--muted)' }}
-                transition="all 0.2s"
-              >
-                <Users size={16} />
-                <Text>Client Dashboard</Text>
-              </Flex>
-            </Link>
-            <Link href="/release-status">
-              <Flex
-                align="center"
-                gap="2"
-                px="3"
-                py="2"
-                fontSize="sm"
-                fontWeight="medium"
-                rounded="md"
-                cursor="pointer"
-                color={isActive('/release-status') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
-                bg={isActive('/release-status') ? 'var(--primary)' : 'transparent'}
-                _hover={{ bg: isActive('/release-status') ? 'var(--primary)' : 'var(--muted)' }}
-                transition="all 0.2s"
-              >
-                <PackageCheck size={16} />
-                <Text>Release Status</Text>
-              </Flex>
-            </Link>
-          </Flex>
-        </Box>
       </Box>
     </Box>
   );
