@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { Header } from '../components/dashboard/Header';
 import { Sidebar } from '../components/layout/Sidebar';
+import { SearchableSelect } from '../components/ui/SearchableSelect';
 
 const mockData = {
   'webparts': {
@@ -115,6 +116,16 @@ export default function ReleaseStatus() {
     ? (mockData[selectedPackage as keyof typeof mockData].versions as any)[selectedVersion]?.deployments || []
     : [];
 
+  const packageOptions = packages.map(pkg => ({
+    value: pkg,
+    label: mockData[pkg as keyof typeof mockData].name
+  }));
+
+  const versionOptions = versions.map((ver: string) => ({
+    value: ver,
+    label: `v${ver} (Released: ${(mockData[selectedPackage as keyof typeof mockData].versions as any)[ver].releaseDate})`
+  }));
+
   const stats = deployments.reduce((acc: Record<Status, number>, d: Deployment) => {
     acc[d.status] = (acc[d.status] || 0) + 1;
     return acc;
@@ -147,39 +158,25 @@ export default function ReleaseStatus() {
               <h2 className="text-2xl font-bold leading-7 text-slate-900 sm:text-3xl sm:truncate">Release Status</h2>
               <div className="mt-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2 md:mt-0 md:ml-4">
                 {/* Package Selector */}
-                <div className="relative">
-                  <Package className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
-                  <select
-                    value={selectedPackage}
-                    onChange={(e) => {
-                      setSelectedPackage(e.target.value);
-                      const newVersions = Object.keys(mockData[e.target.value as keyof typeof mockData].versions);
-                      setSelectedVersion(newVersions[0]);
-                    }}
-                    className="w-full md:w-auto pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm appearance-none"
-                  >
-                    {packages.map(pkg => (
-                      <option key={pkg} value={pkg}>
-                        {mockData[pkg as keyof typeof mockData].name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <SearchableSelect
+                  value={selectedPackage}
+                  onChange={(value) => {
+                    setSelectedPackage(value);
+                    const newVersions = Object.keys(mockData[value as keyof typeof mockData].versions);
+                    setSelectedVersion(newVersions[0]);
+                  }}
+                  options={packageOptions}
+                  placeholder="Select package..."
+                  icon={<Package className="h-5 w-5 text-slate-400" />}
+                />
                 {/* Version Selector */}
-                <div className="relative">
-                  <GitBranch className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400 pointer-events-none" />
-                  <select
-                    value={selectedVersion}
-                    onChange={(e) => setSelectedVersion(e.target.value)}
-                    className="w-full md:w-auto pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm appearance-none"
-                  >
-                    {versions.map((ver: string) => (
-                      <option key={ver} value={ver}>
-                        v{ver} (Released: {(mockData[selectedPackage as keyof typeof mockData].versions as any)[ver].releaseDate})
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <SearchableSelect
+                  value={selectedVersion}
+                  onChange={setSelectedVersion}
+                  options={versionOptions}
+                  placeholder="Select version..."
+                  icon={<GitBranch className="h-5 w-5 text-slate-400" />}
+                />
               </div>
             </div>
           </div>
