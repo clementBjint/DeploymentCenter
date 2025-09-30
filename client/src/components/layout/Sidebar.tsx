@@ -16,9 +16,9 @@ export const Sidebar = () => {
     <Box
       as="aside"
       w="64"
-      bg="var(--sidebar)"
+      bg="white"
       borderRight="1px"
-      borderColor="var(--sidebar-border)"
+      borderColor="gray.200"
       h="100vh"
       position="sticky"
       top="0"
@@ -27,7 +27,7 @@ export const Sidebar = () => {
       <Flex direction="column" h="full">
         {/* Navigation Links */}
         <Box as="nav" p="4" flex="1">
-          <Flex direction="column" gap="2">
+          <Flex direction="column" gap="1">
             {navItems.map((item) => {
               const Icon = item.icon;
               const active = isActive(item.path);
@@ -37,16 +37,18 @@ export const Sidebar = () => {
                   <Flex
                     align="center"
                     gap="3"
-                    px="3"
-                    py="2.5"
+                    px="4"
+                    py="3"
                     fontSize="sm"
-                    fontWeight="medium"
-                    rounded="md"
+                    fontWeight={active ? "semibold" : "medium"}
+                    rounded="lg"
                     cursor="pointer"
-                    color={active ? 'var(--sidebar-primary-foreground)' : 'var(--sidebar-foreground)'}
-                    bg={active ? 'var(--sidebar-primary)' : 'transparent'}
-                    _hover={{ bg: active ? 'var(--sidebar-primary)' : 'var(--sidebar-accent)' }}
+                    color={active ? 'gray.900' : 'gray.600'}
+                    bg={active ? 'yellow.100' : 'transparent'}
+                    _hover={{ bg: active ? 'yellow.100' : 'gray.100' }}
                     transition="all 0.2s"
+                    borderLeft={active ? "3px solid" : "3px solid transparent"}
+                    borderColor={active ? 'yellow.500' : 'transparent'}
                   >
                     <Icon size={20} />
                     <Text>{item.label}</Text>
