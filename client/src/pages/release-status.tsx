@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Box } from '@chakra-ui/react';
 import { Link } from 'wouter';
 import { 
   ArrowLeft, 
@@ -10,6 +11,7 @@ import {
   Loader2,
   Search
 } from 'lucide-react';
+import { Header } from '../components/dashboard/Header';
 
 const mockData = {
   'webparts': {
@@ -126,20 +128,8 @@ export default function ReleaseStatus() {
   });
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center space-x-4">
-              <div className="flex-shrink-0">
-                <div className="w-8 h-8 bg-amber-400 rounded-md flex items-center justify-center font-bold text-white text-lg">M</div>
-              </div>
-              <h1 className="text-xl font-semibold text-slate-800">Deployment Center</h1>
-            </div>
-          </div>
-        </div>
-      </header>
+    <Box minH="100vh" bg="gray.50">
+      <Header />
 
       {/* Main Content */}
       <main className="py-10">
@@ -357,6 +347,6 @@ export default function ReleaseStatus() {
           </div>
         </div>
       </main>
-    </div>
+    </Box>
   );
 }

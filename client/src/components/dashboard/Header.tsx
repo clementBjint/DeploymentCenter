@@ -1,5 +1,6 @@
 import { Box, Flex, Text, Button, Image } from "@chakra-ui/react";
-import { Bell } from "lucide-react";
+import { Bell, Users, PackageCheck } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useHeaderLogic } from "../../hooks/useHeaderLogic";
 
 interface HeaderProps {
@@ -76,6 +77,7 @@ export const Header = ({
   logoAlt = "Mozzaik365 Logo"
 }: HeaderProps = {}) => {
   const { currentUser, notificationCount } = useHeaderLogic();
+  const [location] = useLocation();
 
   const handleNotificationClick = () => {
     // In a real app, this would open notifications panel
@@ -87,8 +89,10 @@ export const Header = ({
     console.log('Opening user profile...');
   };
 
+  const isActive = (path: string) => location === path;
+
   return (
-    <Box as="header" bg="var(--background)" shadow="sm" borderBottom="1px" borderColor="var(--border)">
+    <Box as="header" bg="var(--background)" shadow="sm" borderBottom="1px" borderColor="var(--border)" position="sticky" top="0" zIndex="10">
       <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
         <Flex h="16" align="center" justify="space-between">
           <Flex align="center" gap="4">
@@ -113,6 +117,52 @@ export const Header = ({
             />
           </Flex>
         </Flex>
+      </Box>
+      
+      {/* Main Navigation */}
+      <Box bg="var(--background)" borderBottom="1px" borderColor="var(--border)">
+        <Box maxW="screen.2xl" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
+          <Flex gap="4" as="nav">
+            <Link href="/">
+              <Flex
+                align="center"
+                gap="2"
+                px="3"
+                py="2"
+                fontSize="sm"
+                fontWeight="medium"
+                rounded="md"
+                cursor="pointer"
+                color={isActive('/') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
+                bg={isActive('/') ? 'var(--primary)' : 'transparent'}
+                _hover={{ bg: isActive('/') ? 'var(--primary)' : 'var(--muted)' }}
+                transition="all 0.2s"
+              >
+                <Users size={16} />
+                <Text>Client Dashboard</Text>
+              </Flex>
+            </Link>
+            <Link href="/release-status">
+              <Flex
+                align="center"
+                gap="2"
+                px="3"
+                py="2"
+                fontSize="sm"
+                fontWeight="medium"
+                rounded="md"
+                cursor="pointer"
+                color={isActive('/release-status') ? 'var(--primary-foreground)' : 'var(--muted-foreground)'}
+                bg={isActive('/release-status') ? 'var(--primary)' : 'transparent'}
+                _hover={{ bg: isActive('/release-status') ? 'var(--primary)' : 'var(--muted)' }}
+                transition="all 0.2s"
+              >
+                <PackageCheck size={16} />
+                <Text>Release Status</Text>
+              </Flex>
+            </Link>
+          </Flex>
+        </Box>
       </Box>
     </Box>
   );
