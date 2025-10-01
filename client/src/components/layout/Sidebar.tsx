@@ -20,8 +20,8 @@ export const Sidebar = () => {
   return (
     <Box
       as="aside"
-      w="64"
-      bg="white"
+      w="56"
+      bg="#faf9f7"
       borderRight="1px"
       borderColor="gray.200"
       h="100vh"
@@ -31,17 +31,16 @@ export const Sidebar = () => {
     >
       <Flex direction="column" h="full">
         {/* Navigation Links */}
-        <Box as="nav" p="4" flex="1">
-          <Flex direction="column" gap="1">
+        <Box as="nav" p="3" flex="1">
+          <Flex direction="column" gap="0.5">
             {/* Dashboards Section */}
             <Text
-              px="4"
+              px="3"
               py="2"
               fontSize="xs"
-              fontWeight="semibold"
-              color="gray.400"
-              textTransform="uppercase"
-              letterSpacing="wider"
+              fontWeight="medium"
+              color="gray.500"
+              textTransform="capitalize"
             >
               Dashboards
             </Text>
@@ -53,22 +52,20 @@ export const Sidebar = () => {
                 <Link key={item.path} href={item.path}>
                   <Flex
                     align="center"
-                    gap="3"
-                    px="4"
-                    py="3"
+                    gap="2.5"
+                    px="3"
+                    py="2"
                     fontSize="sm"
-                    fontWeight={active ? "semibold" : "medium"}
-                    rounded="lg"
+                    fontWeight="normal"
+                    rounded="md"
                     cursor="pointer"
-                    color={active ? 'gray.900' : 'gray.600'}
-                    bg={active ? 'yellow.100' : 'transparent'}
-                    _hover={{ bg: active ? 'yellow.100' : 'gray.100' }}
-                    transition="all 0.2s"
-                    borderLeft={active ? "3px solid" : "3px solid transparent"}
-                    borderColor={active ? 'yellow.500' : 'transparent'}
+                    color={active ? 'gray.800' : 'gray.600'}
+                    bg={active ? '#f0d99f' : 'transparent'}
+                    _hover={{ bg: active ? '#f0d99f' : 'gray.100' }}
+                    transition="all 0.15s"
                   >
-                    <Icon size={20} />
-                    <Text>{item.label}</Text>
+                    <Icon size={18} strokeWidth={1.5} />
+                    <Text flex="1">{item.label}</Text>
                   </Flex>
                 </Link>
               );
@@ -76,14 +73,13 @@ export const Sidebar = () => {
 
             {/* Analytics Section */}
             <Text
-              px="4"
-              pt="4"
+              px="3"
+              pt="3"
               pb="2"
               fontSize="xs"
-              fontWeight="semibold"
-              color="gray.400"
-              textTransform="uppercase"
-              letterSpacing="wider"
+              fontWeight="medium"
+              color="gray.500"
+              textTransform="capitalize"
             >
               Analytics
             </Text>
@@ -95,22 +91,20 @@ export const Sidebar = () => {
                 <Link key={item.path} href={item.path}>
                   <Flex
                     align="center"
-                    gap="3"
-                    px="4"
-                    py="3"
+                    gap="2.5"
+                    px="3"
+                    py="2"
                     fontSize="sm"
-                    fontWeight={active ? "semibold" : "medium"}
-                    rounded="lg"
+                    fontWeight="normal"
+                    rounded="md"
                     cursor="pointer"
-                    color={active ? 'gray.900' : 'gray.600'}
-                    bg={active ? 'yellow.100' : 'transparent'}
-                    _hover={{ bg: active ? 'yellow.100' : 'gray.100' }}
-                    transition="all 0.2s"
-                    borderLeft={active ? "3px solid" : "3px solid transparent"}
-                    borderColor={active ? 'yellow.500' : 'transparent'}
+                    color={active ? 'gray.800' : 'gray.600'}
+                    bg={active ? '#f0d99f' : 'transparent'}
+                    _hover={{ bg: active ? '#f0d99f' : 'gray.100' }}
+                    transition="all 0.15s"
                   >
-                    <Icon size={20} />
-                    <Text>{item.label}</Text>
+                    <Icon size={18} strokeWidth={1.5} />
+                    <Text flex="1">{item.label}</Text>
                   </Flex>
                 </Link>
               );
