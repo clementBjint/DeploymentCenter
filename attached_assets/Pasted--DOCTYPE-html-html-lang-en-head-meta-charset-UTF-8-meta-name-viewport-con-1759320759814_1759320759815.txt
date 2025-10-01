@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operational Health Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .nav-active {
+            background-color: #1e3a8a; /* blue-900 */
+            color: white;
+        }
+        .nav-inactive {
+             color: #d1d5db; /* gray-300 */
+        }
+        .nav-inactive:hover {
+            background-color: #374151; /* gray-700 */
+            color: white;
+        }
+    </style>
+</head>
+<body class="antialiased text-slate-800">
+    <div id="app" class="flex min-h-screen bg-slate-100">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 flex-shrink-0 bg-slate-800 flex flex-col">
+            <div class="h-16 flex items-center justify-center border-b border-slate-700">
+                <div class="flex items-center space-x-3">
+                    <div class="w-8 h-8 bg-amber-400 rounded-md flex items-center justify-center font-bold text-white text-lg">M</div>
+                    <h1 class="text-xl font-semibold text-white">Deployment Center</h1>
+                </div>
+            </div>
+            <nav class="flex-1 px-4 py-4 space-y-2">
+                 <p class="px-3 py-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Dashboards</p>
+                <a href="client_dashboard.html" class="nav-inactive group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                    <i data-lucide="users" class="mr-3 h-5 w-5"></i>
+                    Client Dashboard
+                </a>
+                <a href="release_dashboard.html" class="nav-inactive group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                   <i data-lucide="package-check" class="mr-3 h-5 w-5"></i>
+                    Release Status
+                </a>
+                <p class="px-3 pt-4 pb-2 text-xs font-semibold text-slate-400 uppercase tracking-wider">Analytics</p>
+                 <a href="#" class="nav-active group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                   <i data-lucide="heart-pulse" class="mr-3 h-5 w-5"></i>
+                    Operational Health
+                </a>
+                <a href="business_insights_dashboard.html" class="nav-inactive group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                   <i data-lucide="line-chart" class="mr-3 h-5 w-5"></i>
+                    Business Insights
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col">
+             <!-- Top bar -->
+             <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-end px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center space-x-4">
+                   <div class="relative">
+                       <i data-lucide="bell" class="h-6 w-6 text-slate-500"></i>
+                   </div>
+                   <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-white font-semibold text-sm">XB</div>
+                       <span class="text-sm font-medium text-slate-700 hidden sm:block">Xavier B.</span>
+                   </div>
+               </div>
+           </header>
+            <!-- Page Content -->
+            <main class="flex-1 py-10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <!-- Page Header -->
+                    <div class="md:flex md:items-center md:justify-between mb-8">
+                        <h2 class="text-2xl font-bold leading-7 text-slate-900 sm:text-3xl sm:truncate">Operational Health</h2>
+                        <div class="mt-4 flex md:mt-0 md:ml-4">
+                            <div class="relative">
+                                <i data-lucide="calendar" class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400"></i>
+                                <select class="pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm">
+                                    <option>Last 7 days</option>
+                                    <option selected>Last 30 days</option>
+                                    <option>Last 90 days</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-8">
+                        <!-- Deployment Success Rate Chart -->
+                        <div class="bg-white p-6 rounded-lg shadow">
+                             <h3 class="text-lg font-semibold text-slate-900 mb-4">Deployment Success Rate</h3>
+                            <div class="relative h-80">
+                                <canvas id="successRateChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                             <!-- Most Common Errors Chart -->
+                            <div class="bg-white p-6 rounded-lg shadow lg:col-span-2">
+                                <h3 class="text-lg font-semibold text-slate-900 mb-4">Most Common Errors</h3>
+                                <div class="relative h-96">
+                                    <canvas id="commonErrorsChart"></canvas>
+                                </div>
+                            </div>
+                            
+                            <!-- Average Deployment Duration -->
+                            <div class="bg-white p-6 rounded-lg shadow">
+                                <h3 class="text-lg font-semibold text-slate-900 mb-4">Avg. Deployment Duration</h3>
+                                 <div class="relative h-96">
+                                     <canvas id="avgDurationChart"></canvas>
+                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    <script>
+        lucide.createIcons();
+
+        // --- Chart Configs ---
+        const CHART_DEFAULTS = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    bodyFont: { size: 14 },
+                    titleFont: { size: 16, weight: 'bold' }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: {
+                        font: { size: 12 }
+                    }
+                },
+                y: {
+                    grid: { color: '#e2e8f0' }, // slate-200
+                    ticks: {
+                        font: { size: 12 }
+                    }
+                }
+            }
+        };
+
+        // --- Deployment Success Rate Chart ---
+        const successRateCtx = document.getElementById('successRateChart').getContext('2d');
+        new Chart(successRateCtx, {
+            type: 'line',
+            data: {
+                labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5', 'Week 6', 'Week 7', 'Week 8'],
+                datasets: [
+                    {
+                        label: 'Success Rate (%)',
+                        data: [98.5, 99.1, 99.2, 97.8, 98.2, 99.5, 99.6, 99.8],
+                        borderColor: '#2563eb', // blue-600
+                        backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Failure Rate (%)',
+                        data: [1.5, 0.9, 0.8, 2.2, 1.8, 0.5, 0.4, 0.2],
+                        borderColor: '#dc2626', // red-600
+                        backgroundColor: 'rgba(220, 38, 38, 0.1)',
+                        fill: true,
+                        tension: 0.4
+                    }
+                ]
+            },
+            options: {
+                ...CHART_DEFAULTS,
+                 scales: {
+                    ...CHART_DEFAULTS.scales,
+                    y: { ...CHART_DEFAULTS.scales.y, suggestedMax: 100, suggestedMin: 0 }
+                 }
+            }
+        });
+
+        // --- Most Common Errors Chart ---
+        const commonErrorsCtx = document.getElementById('commonErrorsChart').getContext('2d');
+        new Chart(commonErrorsCtx, {
+            type: 'bar',
+            data: {
+                labels: ['E_PERM_DENIED', 'E_TOKEN_EXPIRED', 'E_PKG_INVALID', 'TIMEOUT', 'E_CATALOG_LOCKED'],
+                datasets: [{
+                    label: '# of Failures',
+                    data: [120, 85, 43, 22, 15],
+                    backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16'],
+                }]
+            },
+            options: { ...CHART_DEFAULTS, indexAxis: 'y' }
+        });
+        
+         // --- Average Duration Chart ---
+        const avgDurationCtx = document.getElementById('avgDurationChart').getContext('2d');
+        new Chart(avgDurationCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{
+                    label: 'Avg Minutes',
+                    data: [5.2, 5.1, 5.3, 4.9, 4.8, 4.5],
+                    borderColor: '#10b981', // emerald-500
+                    tension: 0.1
+                }]
+            },
+            options: {
+                ...CHART_DEFAULTS,
+                plugins: { ...CHART_DEFAULTS.plugins, legend: { display: false } }
+            }
+        });
+
+    </script>
+</body>
+</html>
+

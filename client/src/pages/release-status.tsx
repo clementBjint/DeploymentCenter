@@ -22,16 +22,18 @@ const mockData = {
       '2.6.0': {
         releaseDate: '2025-07-15',
         deployments: [
-          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', status: 'error', installed: '2.5.1', deployed: '2025-07-15' },
-          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', status: 'up-to-date', installed: '2.6.0', deployed: '2025-07-16' },
-          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', status: 'up-to-date', installed: '2.6.0', deployed: '2025-07-16' },
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '2.5.1', deployed: '2025-07-15', error: 'E_PERM_DENIED: The remote server returned an error: (401) Unauthorized.' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.6.0', deployed: '2025-07-16' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'Innovation Center', siteUrl: '.../sites/innovation', status: 'error', installed: '2.5.1', deployed: '2025-07-15', error: 'E_PERM_DENIED: The remote server returned an error: (401) Unauthorized.' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'Training Portal', siteUrl: '.../sites/training', status: 'up-to-date', installed: '2.6.0', deployed: '2025-07-16' },
+          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', siteName: 'Main App Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '2.6.0', deployed: '2025-07-16' },
         ]
       },
       '2.5.1': {
         releaseDate: '2025-06-20',
         deployments: [
-          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', status: 'up-to-date', installed: '2.5.1', deployed: '2025-06-22' },
-          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', status: 'outdated', installed: '2.5.0', deployed: '2025-06-15' },
+          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', siteName: 'Global App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.5.1', deployed: '2025-06-22' },
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'outdated', installed: '2.5.0', deployed: '2025-06-15' },
         ]
       }
     }
@@ -42,18 +44,20 @@ const mockData = {
       '1.8.2': {
         releaseDate: '2025-07-08',
         deployments: [
-          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
-          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
-          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', status: 'error', installed: '1.8.1', deployed: '2025-07-09' },
-          { client: 'Apex Industries', tenant: 'apexindustries.onmicrosoft.com', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
-          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', status: 'error', installed: '1.8.0', deployed: '2025-07-08' },
-          { client: 'Bouygues TF1', tenant: 'tf1.onmicrosoft.com', status: 'outdated', installed: '1.8.1', deployed: '2025-06-20' },
-          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
-          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', status: 'error', installed: '1.8.1', deployed: '2025-07-05' },
-          { client: 'Cloud Technologies', tenant: 'cloudtechnologies.onmicrosoft.com', status: 'in-progress', installed: '1.8.1', deployed: '2025-07-16' },
-          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', status: 'error', installed: '1.8.0', deployed: '2025-07-01' },
-          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
-          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', status: 'outdated', installed: '1.8.0', deployed: '2025-05-10' },
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'Innovation Center', siteUrl: '.../sites/innovation', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'Training Portal', siteUrl: '.../sites/training', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', siteName: 'Main App Catalog', siteUrl: '.../sites/apps', status: 'error', installed: '1.8.1', deployed: '2025-07-09', error: 'E_CATALOG_LOCKED: The app catalog is currently undergoing maintenance. Please try again later.' },
+          { client: 'Apex Industries', tenant: 'apexindustries.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.8.0', deployed: '2025-07-08', error: 'TIMEOUT: The deployment operation timed out after 30 minutes.' },
+          { client: 'Bouygues TF1', tenant: 'tf1.onmicrosoft.com', siteName: 'Corp Catalog', siteUrl: '.../sites/m365apps', status: 'outdated', installed: '1.8.1', deployed: '2025-06-20' },
+          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.8.1', deployed: '2025-07-05', error: 'E_PKG_INVALID: The provided package is corrupted or has an invalid signature.' },
+          { client: 'Cloud Technologies', tenant: 'cloudtechnologies.onmicrosoft.com', siteName: 'Apps', siteUrl: '.../sites/apps', status: 'in-progress', installed: '1.8.1', deployed: '2025-07-16' },
+          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', siteName: 'Global App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.8.0', deployed: '2025-07-01', error: 'E_TOKEN_EXPIRED: The authentication token for this tenant has expired.' },
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'outdated', installed: '1.8.0', deployed: '2025-05-10' },
         ]
       }
     }
@@ -64,8 +68,8 @@ const mockData = {
       '1.1.0': {
         releaseDate: '2025-07-10',
         deployments: [
-          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', status: 'up-to-date', installed: '1.1.0', deployed: '2025-07-11' },
-          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', status: 'error', installed: '1.0.0', deployed: '2025-07-08' },
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.1.0', deployed: '2025-07-11' },
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.0.0', deployed: '2025-07-08', error: 'E_NETWORK_ERROR: Connection to the remote server could not be established.' },
         ]
       }
     }
@@ -77,9 +81,12 @@ type Status = 'up-to-date' | 'error' | 'outdated' | 'in-progress';
 interface Deployment {
   client: string;
   tenant: string;
+  siteName: string;
+  siteUrl: string;
   status: Status;
   installed: string;
   deployed: string;
+  error?: string;
 }
 
 const StatusBadge = ({ status }: { status: Status }) => {
@@ -109,6 +116,8 @@ export default function ReleaseStatus() {
   const [selectedVersion, setSelectedVersion] = useState('1.8.2');
   const [currentFilter, setCurrentFilter] = useState<Status | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
+  const [selectedError, setSelectedError] = useState<{ client: string; siteName: string; error: string } | null>(null);
 
   const packages = Object.keys(mockData);
   const versions = selectedPackage ? Object.keys(mockData[selectedPackage as keyof typeof mockData].versions) : [];
@@ -135,6 +144,7 @@ export default function ReleaseStatus() {
     const matchesFilter = currentFilter === 'all' || d.status === currentFilter;
     const matchesSearch = searchQuery === '' || 
       d.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.siteName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.tenant.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesFilter && matchesSearch;
   });
@@ -290,10 +300,11 @@ export default function ReleaseStatus() {
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
                     <input
                       type="text"
-                      placeholder="Search clients..."
+                      placeholder="Search clients or sites..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
+                      data-testid="input-search"
                     />
                   </div>
                 </div>
@@ -312,23 +323,25 @@ export default function ReleaseStatus() {
                   <thead className="bg-slate-50">
                     <tr>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Client</th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Tenant ID</th>
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Site</th>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Installed Version</th>
                       <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Last Deployed</th>
                       <th scope="col" className="relative px-6 py-3">
-                        <span className="sr-only">View Details</span>
+                        <span className="sr-only">Actions</span>
                       </th>
                     </tr>
                   </thead>
                   <tbody className="bg-white divide-y divide-slate-200">
                     {filteredDeployments.map((deployment: Deployment, idx: number) => (
-                      <tr key={idx} className="hover:bg-slate-50">
+                      <tr key={idx} className="hover:bg-slate-50" data-testid={`row-deployment-${idx}`}>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <div className="text-sm font-medium text-slate-900">{deployment.client}</div>
+                          <div className="text-xs text-slate-400">{deployment.tenant}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
-                          <div className="text-sm text-slate-500">{deployment.tenant}</div>
+                          <div className="text-sm text-slate-900">{deployment.siteName}</div>
+                          <div className="text-xs text-slate-400">{deployment.siteUrl}</div>
                         </td>
                         <td className="px-6 py-4 whitespace-nowrap">
                           <StatusBadge status={deployment.status} />
@@ -336,7 +349,22 @@ export default function ReleaseStatus() {
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.installed}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.deployed}</td>
                         <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                          <a href="#" className="text-blue-600 hover:text-blue-900">View Details</a>
+                          {deployment.status === 'error' && deployment.error && (
+                            <button
+                              onClick={() => {
+                                setSelectedError({
+                                  client: deployment.client,
+                                  siteName: deployment.siteName,
+                                  error: deployment.error!
+                                });
+                                setErrorModalOpen(true);
+                              }}
+                              className="text-red-600 hover:text-red-900"
+                              data-testid={`button-view-error-${idx}`}
+                            >
+                              View Error
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -349,6 +377,52 @@ export default function ReleaseStatus() {
       </main>
         </Box>
       </Flex>
+
+      {/* Error Details Modal */}
+      {errorModalOpen && selectedError && (
+        <div 
+          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50 flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0"
+          onClick={() => setErrorModalOpen(false)}
+        >
+          <div 
+            className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-xl sm:w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div className="sm:flex sm:items-start">
+                <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <AlertTriangle className="h-6 w-6 text-red-600" />
+                </div>
+                <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">Error Details</h3>
+                  <div className="mt-4">
+                    <div className="text-sm text-gray-600 mb-2">
+                      <span className="font-semibold">Client:</span> {selectedError.client}
+                    </div>
+                    <div className="text-sm text-gray-600 mb-3">
+                      <span className="font-semibold">Site:</span> {selectedError.siteName}
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2">The following technical error was reported:</p>
+                    <pre className="mt-2 text-sm bg-gray-100 p-3 rounded font-mono text-gray-800 whitespace-pre-wrap break-all">
+                      {selectedError.error}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <button
+                type="button"
+                onClick={() => setErrorModalOpen(false)}
+                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                data-testid="button-close-modal"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </Box>
   );
 }
