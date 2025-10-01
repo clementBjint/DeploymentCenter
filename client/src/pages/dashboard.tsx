@@ -78,7 +78,7 @@ function DashboardContent() {
   };
 
   return (
-    <Box minH="100vh" bg="gray.50">
+    <Box minH="100vh" bg="white">
       <Header />
       <Flex>
         <Sidebar />
