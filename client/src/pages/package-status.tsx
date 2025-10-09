@@ -432,9 +432,9 @@ export default function PackageStatus() {
   });
 
   const handleViewDetails = (version: string) => {
-    setSelectedVersion(version);
+    setSelectedVersion('');
+    setVersionFilter(version);
     setViewTab('version-details');
-    setVersionFilter('all');
   };
 
   const handlePackageChange = (packageKey: keyof typeof mockData) => {
