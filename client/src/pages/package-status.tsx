@@ -481,39 +481,93 @@ export default function PackageStatus() {
                         <Package className="h-8 w-8 text-white" />
                       </div>
                       <div className="flex-1">
-                        {/* Package Selector Dropdown */}
-                        <div className="relative inline-block mb-3">
-                          <button
-                            onClick={() => setDropdownOpen(!dropdownOpen)}
-                            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                            data-testid="button-package-selector"
-                          >
-                            <span className="text-sm font-semibold text-slate-900">{packageData.name}</span>
-                            <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
-                          </button>
-                          
-                          {dropdownOpen && (
-                            <>
-                              <div 
-                                className="fixed inset-0 z-10" 
-                                onClick={() => setDropdownOpen(false)}
-                              />
-                              <div className="absolute z-20 mt-2 w-72 bg-white rounded-lg shadow-xl border border-slate-200 py-1">
-                                {Object.entries(mockData).map(([key, pkg]) => (
-                                  <button
-                                    key={key}
-                                    onClick={() => handlePackageChange(key as keyof typeof mockData)}
-                                    className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
-                                      selectedPackage === key ? 'bg-blue-50' : ''
-                                    }`}
-                                    data-testid={`option-package-${key}`}
-                                  >
-                                    <div className="font-medium text-slate-900">{pkg.name}</div>
-                                    <div className="text-xs text-slate-500 mt-1">{pkg.description}</div>
-                                  </button>
-                                ))}
-                              </div>
-                            </>
+                        {/* Package Selector Dropdown and Version Filter */}
+                        <div className="flex items-center gap-3 mb-3 flex-wrap">
+                          <div className="relative inline-block">
+                            <button
+                              onClick={() => setDropdownOpen(!dropdownOpen)}
+                              className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                              data-testid="button-package-selector"
+                            >
+                              <span className="text-sm font-semibold text-slate-900">{packageData.name}</span>
+                              <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                            </button>
+                            
+                            {dropdownOpen && (
+                              <>
+                                <div 
+                                  className="fixed inset-0 z-10" 
+                                  onClick={() => setDropdownOpen(false)}
+                                />
+                                <div className="absolute z-20 mt-2 w-72 bg-white rounded-lg shadow-xl border border-slate-200 py-1">
+                                  {Object.entries(mockData).map(([key, pkg]) => (
+                                    <button
+                                      key={key}
+                                      onClick={() => handlePackageChange(key as keyof typeof mockData)}
+                                      className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
+                                        selectedPackage === key ? 'bg-blue-50' : ''
+                                      }`}
+                                      data-testid={`option-package-${key}`}
+                                    >
+                                      <div className="font-medium text-slate-900">{pkg.name}</div>
+                                      <div className="text-xs text-slate-500 mt-1">{pkg.description}</div>
+                                    </button>
+                                  ))}
+                                </div>
+                              </>
+                            )}
+                          </div>
+
+                          {/* Version Filter - only show in Clients tab without specific version */}
+                          {viewTab === 'version-details' && !selectedVersion && (
+                            <div className="relative inline-block">
+                              <button
+                                onClick={() => setVersionDropdownOpen(!versionDropdownOpen)}
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                data-testid="button-version-filter"
+                              >
+                                <span className="text-sm font-semibold text-slate-900">{versionFilter === 'all' ? 'All Versions' : `Version ${versionFilter}`}</span>
+                                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${versionDropdownOpen ? 'rotate-180' : ''}`} />
+                              </button>
+                              
+                              {versionDropdownOpen && (
+                                <>
+                                  <div 
+                                    className="fixed inset-0 z-10" 
+                                    onClick={() => setVersionDropdownOpen(false)}
+                                  />
+                                  <div className="absolute z-20 mt-2 w-48 bg-white rounded-lg shadow-xl border border-slate-200 py-1 max-h-64 overflow-y-auto">
+                                    <button
+                                      onClick={() => {
+                                        setVersionFilter('all');
+                                        setVersionDropdownOpen(false);
+                                      }}
+                                      className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                        versionFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                      }`}
+                                      data-testid="option-version-all"
+                                    >
+                                      All Versions
+                                    </button>
+                                    {uniqueInstalledVersions.map((version) => (
+                                      <button
+                                        key={version}
+                                        onClick={() => {
+                                          setVersionFilter(version);
+                                          setVersionDropdownOpen(false);
+                                        }}
+                                        className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                          versionFilter === version ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                        }`}
+                                        data-testid={`option-version-${version}`}
+                                      >
+                                        Version {version}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
+                              )}
+                            </div>
                           )}
                         </div>
                         
@@ -683,103 +737,45 @@ export default function PackageStatus() {
 
                   <div className="bg-white shadow sm:rounded-lg">
                     <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-                      <div className="flex flex-col gap-4">
-                        {/* Top Row: Status Filter and Search */}
-                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                          <div className="flex items-center border-b border-slate-200">
-                            <nav className="-mb-px flex space-x-6" aria-label="Tabs">
-                              <button
-                                onClick={() => setCurrentFilter('all')}
-                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                                data-testid="filter-all"
-                              >
-                                All
-                              </button>
-                              <button
-                                onClick={() => setCurrentFilter('error')}
-                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'error' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                                data-testid="filter-error"
-                              >
-                                Error
-                              </button>
-                              <button
-                                onClick={() => setCurrentFilter('in-progress')}
-                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'in-progress' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                                data-testid="filter-in-progress"
-                              >
-                                In Progress
-                              </button>
-                            </nav>
-                          </div>
-                          <div className="w-full sm:w-auto max-w-xs">
-                            <div className="relative">
-                              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                              <input
-                                type="text"
-                                placeholder="Search clients or sites..."
-                                value={searchQuery}
-                                onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
-                                data-testid="input-search"
-                              />
-                            </div>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex items-center border-b border-slate-200">
+                          <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                            <button
+                              onClick={() => setCurrentFilter('all')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-all"
+                            >
+                              All
+                            </button>
+                            <button
+                              onClick={() => setCurrentFilter('error')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'error' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-error"
+                            >
+                              Error
+                            </button>
+                            <button
+                              onClick={() => setCurrentFilter('in-progress')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'in-progress' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-in-progress"
+                            >
+                              In Progress
+                            </button>
+                          </nav>
+                        </div>
+                        <div className="w-full sm:w-auto max-w-xs">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                            <input
+                              type="text"
+                              placeholder="Search clients or sites..."
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
+                              data-testid="input-search"
+                            />
                           </div>
                         </div>
-                        
-                        {/* Bottom Row: Version Filter (only show when not in specific version view) */}
-                        {!selectedVersion && (
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm text-slate-600 font-medium">Filter by version:</span>
-                            <div className="relative">
-                              <button
-                                onClick={() => setVersionDropdownOpen(!versionDropdownOpen)}
-                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 transition-colors text-sm"
-                                data-testid="button-version-filter"
-                              >
-                                <span className="text-slate-700">{versionFilter === 'all' ? 'All Versions' : `Version ${versionFilter}`}</span>
-                                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${versionDropdownOpen ? 'rotate-180' : ''}`} />
-                              </button>
-                              
-                              {versionDropdownOpen && (
-                                <>
-                                  <div 
-                                    className="fixed inset-0 z-10" 
-                                    onClick={() => setVersionDropdownOpen(false)}
-                                  />
-                                  <div className="absolute z-20 mt-1 w-48 bg-white rounded-md shadow-xl border border-slate-200 py-1 max-h-64 overflow-y-auto">
-                                    <button
-                                      onClick={() => {
-                                        setVersionFilter('all');
-                                        setVersionDropdownOpen(false);
-                                      }}
-                                      className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
-                                        versionFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
-                                      }`}
-                                      data-testid="option-version-all"
-                                    >
-                                      All Versions
-                                    </button>
-                                    {uniqueInstalledVersions.map((version) => (
-                                      <button
-                                        key={version}
-                                        onClick={() => {
-                                          setVersionFilter(version);
-                                          setVersionDropdownOpen(false);
-                                        }}
-                                        className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
-                                          versionFilter === version ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
-                                        }`}
-                                        data-testid={`option-version-${version}`}
-                                      >
-                                        Version {version}
-                                      </button>
-                                    ))}
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                          </div>
-                        )}
                       </div>
                     </div>
 
