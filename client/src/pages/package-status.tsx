@@ -8,8 +8,6 @@ import {
   Search,
   ChevronRight,
   Calendar,
-  Users,
-  Activity,
   ChevronDown
 } from 'lucide-react';
 import { Header } from '../components/dashboard/Header';
@@ -459,10 +457,7 @@ export default function PackageStatus() {
   };
 
   // Calculate package overview stats
-  const totalVersions = versionSummaries.length;
   const latestVersion = versionSummaries[0]?.version || 'N/A';
-  const allUniqueClients = new Set(allClientDeployments.map(d => d.client));
-  const totalClients = allUniqueClients.size;
 
   return (
     <Box minH="100vh" bg="white">
@@ -581,24 +576,6 @@ export default function PackageStatus() {
                             <div>
                               <div className="text-xs text-slate-500 font-medium">Latest Version</div>
                               <div className="text-sm font-bold text-slate-900">{latestVersion}</div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="p-2 bg-purple-100 rounded-lg">
-                              <Activity className="h-4 w-4 text-purple-600" />
-                            </div>
-                            <div>
-                              <div className="text-xs text-slate-500 font-medium">Total Versions</div>
-                              <div className="text-sm font-bold text-slate-900">{totalVersions}</div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <div className="p-2 bg-green-100 rounded-lg">
-                              <Users className="h-4 w-4 text-green-600" />
-                            </div>
-                            <div>
-                              <div className="text-xs text-slate-500 font-medium">Total Clients</div>
-                              <div className="text-sm font-bold text-slate-900">{totalClients}</div>
                             </div>
                           </div>
                         </div>
