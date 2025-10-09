@@ -330,10 +330,12 @@ export default function PackageStatus() {
   const [viewTab, setViewTab] = useState<ViewTab>('all-versions');
   const [selectedVersion, setSelectedVersion] = useState('');
   const [currentFilter, setCurrentFilter] = useState<Status | 'all'>('all');
+  const [versionFilter, setVersionFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [selectedError, setSelectedError] = useState<{ client: string; siteName: string; error: string } | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [versionDropdownOpen, setVersionDropdownOpen] = useState(false);
 
   const packageData = mockData[selectedPackage];
 
@@ -405,18 +407,34 @@ export default function PackageStatus() {
     ? (packageData.versions as any)[selectedVersion]?.deployments || []
     : [];
 
+  // Get unique installed versions for the version filter
+  const uniqueInstalledVersions = Array.from(
+    new Set(allClientDeployments.map(d => d.installed))
+  ).sort((a, b) => {
+    const aParts = a.split('.').map(Number);
+    const bParts = b.split('.').map(Number);
+    for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+      const aNum = aParts[i] || 0;
+      const bNum = bParts[i] || 0;
+      if (aNum !== bNum) return bNum - aNum;
+    }
+    return 0;
+  });
+
   const filteredDeployments = (viewTab === 'all-versions' ? [] : viewTab === 'version-details' && selectedVersion ? deployments : allClientDeployments).filter((d: Deployment) => {
     const matchesFilter = currentFilter === 'all' || d.status === currentFilter;
+    const matchesVersionFilter = versionFilter === 'all' || d.installed === versionFilter;
     const matchesSearch = searchQuery === '' || 
       d.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.siteName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.tenant.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesSearch;
+    return matchesFilter && matchesVersionFilter && matchesSearch;
   });
 
   const handleViewDetails = (version: string) => {
     setSelectedVersion(version);
     setViewTab('version-details');
+    setVersionFilter('all');
   };
 
   const handlePackageChange = (packageKey: keyof typeof mockData) => {
@@ -424,6 +442,7 @@ export default function PackageStatus() {
     setViewTab('all-versions');
     setSelectedVersion('');
     setCurrentFilter('all');
+    setVersionFilter('all');
     setSearchQuery('');
     setDropdownOpen(false);
   };
@@ -562,6 +581,7 @@ export default function PackageStatus() {
                         } else {
                           setViewTab('version-details');
                           setCurrentFilter('all');
+                          setVersionFilter('all');
                           setSearchQuery('');
                         }
                       }}
@@ -572,7 +592,7 @@ export default function PackageStatus() {
                       }`}
                       data-testid="tab-version-details"
                     >
-                      {selectedVersion ? `Version ${selectedVersion} - Clients` : 'All Clients'}
+                      {selectedVersion ? `Version ${selectedVersion} - Clients` : 'Clients'}
                     </button>
                   </nav>
                 </div>
@@ -663,45 +683,103 @@ export default function PackageStatus() {
 
                   <div className="bg-white shadow sm:rounded-lg">
                     <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                        <div className="flex items-center border-b border-slate-200">
-                          <nav className="-mb-px flex space-x-6" aria-label="Tabs">
-                            <button
-                              onClick={() => setCurrentFilter('all')}
-                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                              data-testid="filter-all"
-                            >
-                              All
-                            </button>
-                            <button
-                              onClick={() => setCurrentFilter('error')}
-                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'error' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                              data-testid="filter-error"
-                            >
-                              Error
-                            </button>
-                            <button
-                              onClick={() => setCurrentFilter('in-progress')}
-                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'in-progress' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
-                              data-testid="filter-in-progress"
-                            >
-                              In Progress
-                            </button>
-                          </nav>
-                        </div>
-                        <div className="w-full sm:w-auto max-w-xs">
-                          <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-                            <input
-                              type="text"
-                              placeholder="Search clients or sites..."
-                              value={searchQuery}
-                              onChange={(e) => setSearchQuery(e.target.value)}
-                              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
-                              data-testid="input-search"
-                            />
+                      <div className="flex flex-col gap-4">
+                        {/* Top Row: Status Filter and Search */}
+                        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                          <div className="flex items-center border-b border-slate-200">
+                            <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                              <button
+                                onClick={() => setCurrentFilter('all')}
+                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                                data-testid="filter-all"
+                              >
+                                All
+                              </button>
+                              <button
+                                onClick={() => setCurrentFilter('error')}
+                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'error' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                                data-testid="filter-error"
+                              >
+                                Error
+                              </button>
+                              <button
+                                onClick={() => setCurrentFilter('in-progress')}
+                                className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'in-progress' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                                data-testid="filter-in-progress"
+                              >
+                                In Progress
+                              </button>
+                            </nav>
+                          </div>
+                          <div className="w-full sm:w-auto max-w-xs">
+                            <div className="relative">
+                              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                              <input
+                                type="text"
+                                placeholder="Search clients or sites..."
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
+                                className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
+                                data-testid="input-search"
+                              />
+                            </div>
                           </div>
                         </div>
+                        
+                        {/* Bottom Row: Version Filter (only show when not in specific version view) */}
+                        {!selectedVersion && (
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm text-slate-600 font-medium">Filter by version:</span>
+                            <div className="relative">
+                              <button
+                                onClick={() => setVersionDropdownOpen(!versionDropdownOpen)}
+                                className="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-300 rounded-md shadow-sm hover:bg-slate-50 transition-colors text-sm"
+                                data-testid="button-version-filter"
+                              >
+                                <span className="text-slate-700">{versionFilter === 'all' ? 'All Versions' : `Version ${versionFilter}`}</span>
+                                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${versionDropdownOpen ? 'rotate-180' : ''}`} />
+                              </button>
+                              
+                              {versionDropdownOpen && (
+                                <>
+                                  <div 
+                                    className="fixed inset-0 z-10" 
+                                    onClick={() => setVersionDropdownOpen(false)}
+                                  />
+                                  <div className="absolute z-20 mt-1 w-48 bg-white rounded-md shadow-xl border border-slate-200 py-1 max-h-64 overflow-y-auto">
+                                    <button
+                                      onClick={() => {
+                                        setVersionFilter('all');
+                                        setVersionDropdownOpen(false);
+                                      }}
+                                      className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                        versionFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                      }`}
+                                      data-testid="option-version-all"
+                                    >
+                                      All Versions
+                                    </button>
+                                    {uniqueInstalledVersions.map((version) => (
+                                      <button
+                                        key={version}
+                                        onClick={() => {
+                                          setVersionFilter(version);
+                                          setVersionDropdownOpen(false);
+                                        }}
+                                        className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                          versionFilter === version ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                        }`}
+                                        data-testid={`option-version-${version}`}
+                                      >
+                                        Version {version}
+                                      </button>
+                                    ))}
+                                  </div>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </div>
                     </div>
 
