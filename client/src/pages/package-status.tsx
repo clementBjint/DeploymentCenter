@@ -1,0 +1,616 @@
+import { useState } from 'react';
+import { Box, Flex } from '@chakra-ui/react';
+import { 
+  Package, 
+  CheckCircle2, 
+  XCircle, 
+  AlertTriangle, 
+  Search,
+  ChevronRight,
+  Calendar,
+  Users,
+  Activity
+} from 'lucide-react';
+import { Header } from '../components/dashboard/Header';
+import { Sidebar } from '../components/layout/Sidebar';
+
+const mockData = {
+  'newsletter': {
+    name: 'Mozzaik365 - Newsletter',
+    description: 'Newsletter web part for SharePoint Online',
+    versions: {
+      '1.12.0': {
+        releaseDate: '2025-10-05T10:30:00',
+        ring: 0,
+        deployments: [
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.12.0', deployed: '2025-10-06' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.12.0', deployed: '2025-10-06' },
+          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', siteName: 'Main App Catalog', siteUrl: '.../sites/apps', status: 'in-progress', installed: '1.11.5', deployed: '2025-10-05' },
+        ]
+      },
+      '1.11.5': {
+        releaseDate: '2025-09-20T14:15:00',
+        ring: 0,
+        deployments: [
+          { client: 'Apex Industries', tenant: 'apexindustries.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.11.5', deployed: '2025-09-21' },
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.11.5', deployed: '2025-09-21' },
+          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.11.0', deployed: '2025-09-20', error: 'E_PERM_DENIED: The remote server returned an error: (401) Unauthorized.' },
+        ]
+      },
+      '1.11.0': {
+        releaseDate: '2025-09-01T09:00:00',
+        ring: 1,
+        deployments: [
+          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.11.0', deployed: '2025-09-02' },
+          { client: 'Cloud Technologies', tenant: 'cloudtechnologies.onmicrosoft.com', siteName: 'Apps', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '1.11.0', deployed: '2025-09-02' },
+          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', siteName: 'Global App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.11.0', deployed: '2025-09-03' },
+        ]
+      },
+      '1.10.8': {
+        releaseDate: '2025-08-15T16:30:00',
+        ring: 1,
+        deployments: [
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '1.10.8', deployed: '2025-08-16' },
+          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.10.8', deployed: '2025-08-17' },
+          { client: 'Echo Systems', tenant: 'echo.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.10.5', deployed: '2025-08-15', error: 'E_CATALOG_LOCKED: The app catalog is currently undergoing maintenance.' },
+        ]
+      },
+      '1.10.5': {
+        releaseDate: '2025-08-01T11:45:00',
+        ring: 2,
+        deployments: [
+          { client: 'Falcon Industries', tenant: 'falcon.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.10.5', deployed: '2025-08-02' },
+          { client: 'Global Tech', tenant: 'globaltech.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.10.5', deployed: '2025-08-02' },
+        ]
+      },
+      '1.9.2': {
+        releaseDate: '2025-07-20T13:20:00',
+        ring: 2,
+        deployments: [
+          { client: 'Harbor Systems', tenant: 'harbor.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.9.2', deployed: '2025-07-21' },
+          { client: 'Innovation Labs', tenant: 'innovationlabs.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.9.2', deployed: '2025-07-22' },
+          { client: 'Jupiter Corp', tenant: 'jupiter.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.9.2', deployed: '2025-07-21' },
+        ]
+      },
+      '1.8.2': {
+        releaseDate: '2025-07-08T16:45:00',
+        ring: 0,
+        deployments: [
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', siteName: 'Main App Catalog', siteUrl: '.../sites/apps', status: 'error', installed: '1.8.1', deployed: '2025-07-09', error: 'E_CATALOG_LOCKED: The app catalog is currently undergoing maintenance.' },
+          { client: 'Apex Industries', tenant: 'apexindustries.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.8.0', deployed: '2025-07-08', error: 'TIMEOUT: The deployment operation timed out after 30 minutes.' },
+          { client: 'Bouygues TF1', tenant: 'tf1.onmicrosoft.com', siteName: 'Corp Catalog', siteUrl: '.../sites/m365apps', status: 'in-progress', installed: '1.8.1', deployed: '2025-06-20' },
+          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.2', deployed: '2025-07-10' },
+          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '1.8.1', deployed: '2025-07-05', error: 'E_PKG_INVALID: The provided package is corrupted or has an invalid signature.' },
+        ]
+      },
+      '1.8.1': {
+        releaseDate: '2025-06-15T11:20:00',
+        ring: 1,
+        deployments: [
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '1.8.1', deployed: '2025-06-18' },
+          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.1', deployed: '2025-06-16' },
+          { client: 'Echo Systems', tenant: 'echo.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.8.1', deployed: '2025-06-17' },
+        ]
+      },
+      '1.7.5': {
+        releaseDate: '2025-05-28T10:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Falcon Industries', tenant: 'falcon.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.7.5', deployed: '2025-05-29' },
+          { client: 'Global Tech', tenant: 'globaltech.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.7.5', deployed: '2025-05-30' },
+        ]
+      },
+      '1.6.0': {
+        releaseDate: '2025-05-01T14:30:00',
+        ring: 2,
+        deployments: [
+          { client: 'Harbor Systems', tenant: 'harbor.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.6.0', deployed: '2025-05-02' },
+          { client: 'Innovation Labs', tenant: 'innovationlabs.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '1.6.0', deployed: '2025-05-03' },
+        ]
+      }
+    }
+  }
+};
+
+type Status = 'up-to-date' | 'error' | 'outdated' | 'in-progress';
+type ViewTab = 'all-versions' | 'version-details';
+
+interface Deployment {
+  client: string;
+  tenant: string;
+  siteName: string;
+  siteUrl: string;
+  status: Status;
+  installed: string;
+  deployed: string;
+  error?: string;
+}
+
+interface VersionSummary {
+  version: string;
+  releaseDate: string;
+  ring: number;
+  clientCount: number;
+  deployedCount: number;
+  totalCount: number;
+  status: 'done' | 'in-progress' | 'error';
+}
+
+const StatusBadge = ({ status }: { status: Status | 'done' }) => {
+  const styles = {
+    'up-to-date': 'bg-green-100 text-green-800',
+    'done': 'bg-green-100 text-green-800',
+    'error': 'bg-red-100 text-red-800',
+    'outdated': 'bg-amber-100 text-amber-800',
+    'in-progress': 'bg-blue-100 text-blue-800'
+  };
+
+  const text = {
+    'up-to-date': 'Up-to-date',
+    'done': 'Done',
+    'error': 'Error',
+    'outdated': 'Outdated',
+    'in-progress': 'In Progress'
+  };
+
+  return (
+    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${styles[status]}`}>
+      {text[status]}
+    </span>
+  );
+};
+
+export default function PackageStatus() {
+  const [viewTab, setViewTab] = useState<ViewTab>('all-versions');
+  const [selectedVersion, setSelectedVersion] = useState('');
+  const [currentFilter, setCurrentFilter] = useState<Status | 'all'>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [errorModalOpen, setErrorModalOpen] = useState(false);
+  const [selectedError, setSelectedError] = useState<{ client: string; siteName: string; error: string } | null>(null);
+
+  const packageKey = 'newsletter';
+  const packageData = mockData[packageKey];
+
+  // Get version summaries for the package
+  const getVersionSummaries = (): VersionSummary[] => {
+    const versions = Object.keys(packageData.versions);
+    
+    return versions.map(version => {
+      const versionData = (packageData.versions as any)[version];
+      const deployments: Deployment[] = versionData.deployments || [];
+      
+      // Get unique clients
+      const uniqueClients = new Set(deployments.map(d => d.client));
+      const clientCount = uniqueClients.size;
+      
+      // Count deployed (up-to-date status)
+      const deployedCount = deployments.filter(d => d.status === 'up-to-date').length;
+      const totalCount = deployments.length;
+      
+      // Determine overall status
+      const hasErrors = deployments.some(d => d.status === 'error');
+      const hasInProgress = deployments.some(d => d.status === 'in-progress');
+      const allDone = deployments.every(d => d.status === 'up-to-date');
+      
+      let status: 'done' | 'in-progress' | 'error' = 'done';
+      if (hasErrors) status = 'error';
+      else if (hasInProgress || !allDone) status = 'in-progress';
+      
+      return {
+        version,
+        releaseDate: versionData.releaseDate,
+        ring: versionData.ring || 0,
+        clientCount,
+        deployedCount,
+        totalCount,
+        status
+      };
+    }).sort((a, b) => {
+      // Sort by version number descending
+      const aParts = a.version.split('.').map(Number);
+      const bParts = b.version.split('.').map(Number);
+      for (let i = 0; i < Math.max(aParts.length, bParts.length); i++) {
+        const aNum = aParts[i] || 0;
+        const bNum = bParts[i] || 0;
+        if (aNum !== bNum) return bNum - aNum;
+      }
+      return 0;
+    });
+  };
+
+  const versionSummaries = getVersionSummaries();
+
+  // Get all deployments across all versions for the "all clients" view
+  const getAllDeployments = (): (Deployment & { version: string })[] => {
+    const allDeployments: (Deployment & { version: string })[] = [];
+    Object.entries(packageData.versions).forEach(([version, versionData]) => {
+      const deployments = (versionData as any).deployments || [];
+      deployments.forEach((d: Deployment) => {
+        allDeployments.push({ ...d, version });
+      });
+    });
+    return allDeployments;
+  };
+
+  const allClientDeployments = getAllDeployments();
+
+  // Filter for version details view
+  const deployments: Deployment[] = selectedVersion
+    ? (packageData.versions as any)[selectedVersion]?.deployments || []
+    : [];
+
+  const filteredDeployments = (viewTab === 'all-versions' ? [] : viewTab === 'version-details' && selectedVersion ? deployments : allClientDeployments).filter((d: Deployment) => {
+    const matchesFilter = currentFilter === 'all' || d.status === currentFilter;
+    const matchesSearch = searchQuery === '' || 
+      d.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.siteName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      d.tenant.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesFilter && matchesSearch;
+  });
+
+  const handleViewDetails = (version: string) => {
+    setSelectedVersion(version);
+    setViewTab('version-details');
+  };
+
+  const formatDateTime = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleString('en-US', { 
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  // Calculate package overview stats
+  const totalVersions = versionSummaries.length;
+  const latestVersion = versionSummaries[0]?.version || 'N/A';
+  const allUniqueClients = new Set(allClientDeployments.map(d => d.client));
+  const totalClients = allUniqueClients.size;
+
+  return (
+    <Box minH="100vh" bg="white">
+      <Header />
+      <Flex>
+        <Sidebar />
+        <Box flex="1" minH="calc(100vh - 4rem)">
+          <main className="py-10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              {/* Package Header */}
+              <div className="mb-8">
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-start gap-4">
+                      <div className="p-3 bg-blue-600 rounded-lg">
+                        <Package className="h-8 w-8 text-white" />
+                      </div>
+                      <div>
+                        <h1 className="text-3xl font-bold text-slate-900">{packageData.name}</h1>
+                        <p className="text-slate-600 mt-1">{packageData.description}</p>
+                        <div className="flex items-center gap-6 mt-4">
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-5 w-5 text-slate-500" />
+                            <div>
+                              <div className="text-xs text-slate-500">Latest Version</div>
+                              <div className="text-sm font-semibold text-slate-900">{latestVersion}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Activity className="h-5 w-5 text-slate-500" />
+                            <div>
+                              <div className="text-xs text-slate-500">Total Versions</div>
+                              <div className="text-sm font-semibold text-slate-900">{totalVersions}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users className="h-5 w-5 text-slate-500" />
+                            <div>
+                              <div className="text-xs text-slate-500">Total Clients</div>
+                              <div className="text-sm font-semibold text-slate-900">{totalClients}</div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Tab Navigation */}
+              <div className="mb-6">
+                <div className="border-b border-slate-200">
+                  <nav className="-mb-px flex space-x-8" aria-label="Tabs">
+                    <button
+                      onClick={() => {
+                        setViewTab('all-versions');
+                        setSelectedVersion('');
+                        setCurrentFilter('all');
+                        setSearchQuery('');
+                      }}
+                      className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
+                        viewTab === 'all-versions'
+                          ? 'border-blue-600 text-blue-900'
+                          : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                      }`}
+                      data-testid="tab-all-versions"
+                    >
+                      All Versions
+                    </button>
+                    <button
+                      onClick={() => {
+                        if (selectedVersion) {
+                          setViewTab('version-details');
+                        } else {
+                          setViewTab('version-details');
+                          setCurrentFilter('all');
+                          setSearchQuery('');
+                        }
+                      }}
+                      className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
+                        viewTab === 'version-details'
+                          ? 'border-blue-600 text-blue-900'
+                          : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300'
+                      }`}
+                      data-testid="tab-version-details"
+                    >
+                      {selectedVersion ? `Version ${selectedVersion} - Clients` : 'All Clients'}
+                    </button>
+                  </nav>
+                </div>
+              </div>
+
+              {/* All Versions Table */}
+              {viewTab === 'all-versions' && (
+                <div className="bg-white shadow sm:rounded-lg">
+                  <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
+                    <h3 className="text-lg font-semibold text-slate-900">Version Overview</h3>
+                  </div>
+                  
+                  <div className="overflow-x-auto">
+                    <table className="min-w-full divide-y divide-slate-200">
+                      <thead className="bg-slate-50">
+                        <tr>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Version Number</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Released At</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider"># Clients</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Ring</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                          <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Deployment</th>
+                          <th scope="col" className="relative px-6 py-3">
+                            <span className="sr-only">Details</span>
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white divide-y divide-slate-200">
+                        {versionSummaries.map((version) => (
+                          <tr key={version.version} className="hover:bg-slate-50">
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm font-medium text-slate-900">{version.version}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-slate-500">{formatDateTime(version.releaseDate)}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-slate-900">{version.clientCount}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-slate-900">{version.ring}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <StatusBadge status={version.status} />
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-sm text-slate-900">{version.deployedCount}, {version.totalCount - version.deployedCount}</div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                              <button
+                                onClick={() => handleViewDetails(version.version)}
+                                className="text-blue-600 hover:text-blue-900 inline-flex items-center"
+                                data-testid={`button-details-${version.version}`}
+                              >
+                                Details
+                                <ChevronRight className="h-4 w-4 ml-1" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              )}
+
+              {/* Version Details / All Clients Table */}
+              {viewTab === 'version-details' && (
+                <>
+                  {selectedVersion && (
+                    <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h3 className="text-lg font-semibold text-blue-900">
+                            Version {selectedVersion}
+                          </h3>
+                          <p className="text-sm text-blue-700 mt-1">
+                            Released: {formatDateTime((packageData.versions as any)[selectedVersion].releaseDate)}
+                          </p>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-2xl font-bold text-blue-900">{deployments.length}</div>
+                          <div className="text-sm text-blue-700">Total Deployments</div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="bg-white shadow sm:rounded-lg">
+                    <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex items-center border-b border-slate-200">
+                          <nav className="-mb-px flex space-x-6" aria-label="Tabs">
+                            <button
+                              onClick={() => setCurrentFilter('all')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'all' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-all"
+                            >
+                              All
+                            </button>
+                            <button
+                              onClick={() => setCurrentFilter('error')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'error' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-error"
+                            >
+                              Error
+                            </button>
+                            <button
+                              onClick={() => setCurrentFilter('in-progress')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'in-progress' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-in-progress"
+                            >
+                              In Progress
+                            </button>
+                          </nav>
+                        </div>
+                        <div className="w-full sm:w-auto max-w-xs">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
+                            <input
+                              type="text"
+                              placeholder="Search clients or sites..."
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              className="w-full pl-10 pr-4 py-2 border border-slate-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
+                              data-testid="input-search"
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {filteredDeployments.length === 0 ? (
+                      <div className="text-center py-12 text-slate-500">
+                        <Search className="mx-auto h-12 w-12 text-slate-400" />
+                        <h3 className="mt-2 text-sm font-medium text-slate-900">No clients found</h3>
+                        <p className="mt-1 text-sm text-slate-500">Your search did not match any clients.</p>
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="min-w-full divide-y divide-slate-200">
+                          <thead className="bg-slate-50">
+                            <tr>
+                              {!selectedVersion && <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Version</th>}
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Client</th>
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Site</th>
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Installed Version</th>
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Last Deployed</th>
+                              <th scope="col" className="relative px-6 py-3">
+                                <span className="sr-only">Actions</span>
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody className="bg-white divide-y divide-slate-200">
+                            {filteredDeployments.map((deployment: any, idx: number) => (
+                              <tr key={idx} className="hover:bg-slate-50" data-testid={`row-deployment-${idx}`}>
+                                {!selectedVersion && (
+                                  <td className="px-6 py-4 whitespace-nowrap">
+                                    <div className="text-sm font-medium text-slate-900">{deployment.version}</div>
+                                  </td>
+                                )}
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                  <div className="text-sm font-medium text-slate-900">{deployment.client}</div>
+                                  <div className="text-xs text-slate-400">{deployment.tenant}</div>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                  <div className="text-sm text-slate-900">{deployment.siteName}</div>
+                                  <div className="text-xs text-slate-400">{deployment.siteUrl}</div>
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap">
+                                  <StatusBadge status={deployment.status} />
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.installed}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.deployed}</td>
+                                <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+                                  {deployment.status === 'error' && deployment.error && (
+                                    <button
+                                      onClick={() => {
+                                        setSelectedError({
+                                          client: deployment.client,
+                                          siteName: deployment.siteName,
+                                          error: deployment.error!
+                                        });
+                                        setErrorModalOpen(true);
+                                      }}
+                                      className="text-red-600 hover:text-red-900"
+                                      data-testid={`button-view-error-${idx}`}
+                                    >
+                                      View Error
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          </main>
+        </Box>
+      </Flex>
+
+      {/* Error Details Modal */}
+      {errorModalOpen && selectedError && (
+        <div 
+          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50 flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0"
+          onClick={() => setErrorModalOpen(false)}
+        >
+          <div 
+            className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-xl sm:w-full"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
+              <div className="sm:flex sm:items-start">
+                <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
+                  <AlertTriangle className="h-6 w-6 text-red-600" />
+                </div>
+                <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
+                  <h3 className="text-lg leading-6 font-medium text-gray-900">Error Details</h3>
+                  <div className="mt-4">
+                    <div className="text-sm text-gray-600 mb-2">
+                      <span className="font-semibold">Client:</span> {selectedError.client}
+                    </div>
+                    <div className="text-sm text-gray-600 mb-3">
+                      <span className="font-semibold">Site:</span> {selectedError.siteName}
+                    </div>
+                    <p className="text-sm text-gray-600 mb-2">The following technical error was reported:</p>
+                    <pre className="mt-2 text-sm bg-gray-100 p-3 rounded font-mono text-gray-800 whitespace-pre-wrap break-all">
+                      {selectedError.error}
+                    </pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+              <button
+                type="button"
+                onClick={() => setErrorModalOpen(false)}
+                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
+                data-testid="button-close-modal"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </Box>
+  );
+}

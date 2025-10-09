@@ -5,7 +5,7 @@ import { ChakraProvider, createSystem, defaultConfig } from "@chakra-ui/react";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Dashboard from "@/pages/dashboard";
-import ReleaseStatus from "@/pages/release-status";
+import PackageStatus from "@/pages/package-status";
 import OperationalHealth from "@/pages/operational-health";
 import BusinessInsights from "@/pages/business-insights";
 import NotFound from "@/pages/not-found";
@@ -16,7 +16,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
-      <Route path="/release-status" component={ReleaseStatus} />
+      <Route path="/release-status" component={PackageStatus} />
       <Route path="/operational-health" component={OperationalHealth} />
       <Route path="/business-insights" component={BusinessInsights} />
       <Route component={NotFound} />
