@@ -17,7 +17,7 @@ import { SearchableSelect } from '../components/ui/SearchableSelect';
 
 const mockData = {
   'webparts': {
-    name: 'Mozzaik365 - WebParts',
+    name: 'Jint365 - WebParts',
     versions: {
       '2.6.0': {
         releaseDate: '2025-07-15T10:30:00',
@@ -49,7 +49,7 @@ const mockData = {
     }
   },
   'newsletter': {
-    name: 'Mozzaik365 - Newsletter',
+    name: 'Jint365 - Newsletter',
     versions: {
       '1.8.2': {
         releaseDate: '2025-07-08T16:45:00',
@@ -80,7 +80,7 @@ const mockData = {
     }
   },
   'translator': {
-    name: 'Mozzaik365 - Translator',
+    name: 'Jint365 - Translator',
     versions: {
       '1.1.0': {
         releaseDate: '2025-07-10T13:00:00',

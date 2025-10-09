@@ -1,6 +1,8 @@
 # Overview
 
-This is a full-stack web application for managing SharePoint package deployments across multiple client organizations. The system provides a deployment center dashboard where administrators can monitor, manage, and deploy SharePoint packages (webparts, newsletters, translators, etc.) to client sites. It's built with a React TypeScript frontend using shadcn/ui components and Chakra UI, with an Express backend and PostgreSQL database using Drizzle ORM.
+This is the Jint365 Deployment Center - a full-stack web application for managing SharePoint package deployments across multiple client organizations. The system provides a deployment center dashboard where administrators can monitor, manage, and deploy Jint365 SharePoint packages (webparts, newsletters, translators, etc.) to client sites. It's built with a React TypeScript frontend using shadcn/ui components and Chakra UI, with an Express backend and PostgreSQL database using Drizzle ORM.
+
+**Note**: The application was recently rebranded from Mozzaik365 to Jint365 (October 2025).
 
 # User Preferences
 

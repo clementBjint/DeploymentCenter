@@ -72,8 +72,8 @@ const UserProfile = ({ user, onProfileClick }: { user: { name: string; avatar?: 
 
 export const Header = ({ 
   appTitle = "Deployment Center",
-  logoSrc = "https://www.mozzaik365.com/wp-content/uploads/2023/08/logo-mozzaik365.svg",
-  logoAlt = "Mozzaik365 Logo"
+  logoSrc,
+  logoAlt
 }: HeaderProps = {}) => {
   const { currentUser, notificationCount } = useHeaderLogic();
 
@@ -92,11 +92,9 @@ export const Header = ({
       <Box maxW="full" mx="auto" px={{ base: 4, sm: 6, lg: 8 }}>
         <Flex h="16" align="center" justify="space-between">
           <Flex align="center" gap="4">
-            <Image 
-              src={logoSrc}
-              alt={logoAlt}
-              h="8"
-            />
+            <Text fontSize="2xl" fontWeight="bold" color="var(--foreground)">
+              Jint
+            </Text>
             <Text fontSize="xl" fontWeight="semibold" color="var(--foreground)">
               {appTitle}
             </Text>

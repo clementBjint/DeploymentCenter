@@ -15,7 +15,7 @@ import { Sidebar } from '../components/layout/Sidebar';
 
 const mockData = {
   'webparts': {
-    name: 'Mozzaik365 - WebParts',
+    name: 'Jint365 - WebParts',
     description: 'Core web parts collection for SharePoint Online',
     versions: {
       '3.2.0': {
@@ -97,7 +97,7 @@ const mockData = {
     }
   },
   'newsletter': {
-    name: 'Mozzaik365 - Newsletter',
+    name: 'Jint365 - Newsletter',
     description: 'Newsletter web part for SharePoint Online',
     versions: {
       '1.12.0': {
@@ -195,7 +195,7 @@ const mockData = {
     }
   },
   'translator': {
-    name: 'Mozzaik365 - Translator',
+    name: 'Jint365 - Translator',
     description: 'Multilingual content translation web part',
     versions: {
       '2.5.0': {
