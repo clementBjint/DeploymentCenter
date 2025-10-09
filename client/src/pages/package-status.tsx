@@ -459,6 +459,14 @@ export default function PackageStatus() {
   // Calculate package overview stats
   const latestVersion = versionSummaries[0]?.version || 'N/A';
 
+  // Calculate status breakdown when a specific version is selected
+  const versionStatusBreakdown = versionFilter !== 'all' ? {
+    upToDate: filteredDeployments.filter(d => d.status === 'up-to-date').length,
+    error: filteredDeployments.filter(d => d.status === 'error').length,
+    inProgress: filteredDeployments.filter(d => d.status === 'in-progress').length,
+    total: filteredDeployments.length
+  } : null;
+
   return (
     <Box minH="100vh" bg="white">
       <Header />
@@ -569,15 +577,60 @@ export default function PackageStatus() {
                         <p className="text-slate-600 mb-4">{packageData.description}</p>
                         
                         <div className="flex items-center gap-6 flex-wrap">
-                          <div className="flex items-center gap-2">
-                            <div className="p-2 bg-blue-100 rounded-lg">
-                              <Calendar className="h-4 w-4 text-blue-600" />
+                          {/* Show Latest Version when no specific version filter is active */}
+                          {!versionStatusBreakdown && (
+                            <div className="flex items-center gap-2">
+                              <div className="p-2 bg-blue-100 rounded-lg">
+                                <Calendar className="h-4 w-4 text-blue-600" />
+                              </div>
+                              <div>
+                                <div className="text-xs text-slate-500 font-medium">Latest Version</div>
+                                <div className="text-sm font-bold text-slate-900">{latestVersion}</div>
+                              </div>
                             </div>
-                            <div>
-                              <div className="text-xs text-slate-500 font-medium">Latest Version</div>
-                              <div className="text-sm font-bold text-slate-900">{latestVersion}</div>
-                            </div>
-                          </div>
+                          )}
+
+                          {/* Show Status Breakdown when specific version is selected */}
+                          {versionStatusBreakdown && (
+                            <>
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 bg-green-100 rounded-lg">
+                                  <CheckCircle2 className="h-4 w-4 text-green-600" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-slate-500 font-medium">Up to Date</div>
+                                  <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.upToDate}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 bg-red-100 rounded-lg">
+                                  <XCircle className="h-4 w-4 text-red-600" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-slate-500 font-medium">Error</div>
+                                  <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.error}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 bg-yellow-100 rounded-lg">
+                                  <AlertTriangle className="h-4 w-4 text-yellow-600" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-slate-500 font-medium">In Progress</div>
+                                  <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.inProgress}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 bg-blue-100 rounded-lg">
+                                  <Package className="h-4 w-4 text-blue-600" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-slate-500 font-medium">Total Clients</div>
+                                  <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.total}</div>
+                                </div>
+                              </div>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
