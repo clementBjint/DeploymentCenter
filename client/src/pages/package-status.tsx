@@ -626,7 +626,7 @@ export default function PackageStatus() {
                       }`}
                       data-testid="tab-all-versions"
                     >
-                      All Versions
+                      Versions
                     </button>
                     <button
                       onClick={() => {
