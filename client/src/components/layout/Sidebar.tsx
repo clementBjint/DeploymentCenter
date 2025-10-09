@@ -9,7 +9,7 @@ export const Sidebar = () => {
 
   const dashboardItems = [
     { path: '/', label: 'Client Dashboard', icon: Users },
-    { path: '/release-status', label: 'Release Status', icon: PackageCheck }
+    { path: '/release-status', label: 'Package Status', icon: PackageCheck }
   ];
 
   const analyticsItems = [

@@ -165,7 +165,7 @@ export default function ReleaseStatus() {
               Back to Client Dashboard
             </Link>
             <div className="md:flex md:items-center md:justify-between">
-              <h2 className="text-2xl font-bold leading-7 text-slate-900 sm:text-3xl sm:truncate">Release Status</h2>
+              <h2 className="text-2xl font-bold leading-7 text-slate-900 sm:text-3xl sm:truncate">Package Status</h2>
               <div className="mt-4 flex flex-col space-y-2 md:flex-row md:space-y-0 md:space-x-2 md:mt-0 md:ml-4">
                 {/* Package Selector */}
                 <SearchableSelect
