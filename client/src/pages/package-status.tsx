@@ -857,41 +857,63 @@ export default function PackageStatus() {
       {/* Error Details Modal */}
       {errorModalOpen && selectedError && (
         <div 
-          className="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity z-50 flex items-end sm:items-center justify-center min-h-full p-4 text-center sm:p-0"
+          className="fixed inset-0 bg-black bg-opacity-60 z-50 flex items-center justify-center min-h-screen p-4"
           onClick={() => setErrorModalOpen(false)}
+          data-testid="modal-error"
         >
           <div 
-            className="relative bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:max-w-xl sm:w-full"
+            className="bg-white rounded-lg shadow-xl max-w-lg w-full p-6"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
-              <div className="sm:flex sm:items-start">
-                <div className="mx-auto flex-shrink-0 flex items-center justify-center h-12 w-12 rounded-full bg-red-100 sm:mx-0 sm:h-10 sm:w-10">
-                  <AlertTriangle className="h-6 w-6 text-red-600" />
-                </div>
-                <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                  <h3 className="text-lg leading-6 font-medium text-gray-900">Error Details</h3>
-                  <div className="mt-4">
-                    <div className="text-sm text-gray-600 mb-2">
-                      <span className="font-semibold">Client:</span> {selectedError.client}
-                    </div>
-                    <div className="text-sm text-gray-600 mb-3">
-                      <span className="font-semibold">Site:</span> {selectedError.siteName}
-                    </div>
-                    <p className="text-sm text-gray-600 mb-2">The following technical error was reported:</p>
-                    <pre className="mt-2 text-sm bg-gray-100 p-3 rounded font-mono text-gray-800 whitespace-pre-wrap break-all">
-                      {selectedError.error}
-                    </pre>
+            {/* Header */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={20} className="text-red-600" />
+                <h3 className="text-lg font-semibold text-gray-900">Package Error Details</h3>
+              </div>
+              <button
+                onClick={() => setErrorModalOpen(false)}
+                className="text-gray-400 hover:text-gray-600 transition-colors"
+                data-testid="button-close-error-modal"
+              >
+                ✕
+              </button>
+            </div>
+            
+            {/* Content */}
+            <div className="space-y-4">
+              {/* Package/Client Information */}
+              <div>
+                <p className="font-semibold text-gray-900 mb-2">Deployment Information</p>
+                <p className="text-sm text-gray-900" data-testid="text-client-name">{selectedError.client}</p>
+                <p className="text-xs text-gray-500" data-testid="text-site-name">{selectedError.siteName}</p>
+              </div>
+              
+              {/* Separator */}
+              <hr className="border-gray-200" />
+              
+              {/* Error Alert */}
+              <div className="bg-red-50 border border-red-200 rounded-md p-3">
+                <div className="flex gap-2">
+                  <AlertTriangle size={16} className="text-red-600 flex-shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-900">
+                      Error: <code className="text-sm bg-red-100 px-1.5 py-0.5 rounded text-red-800" data-testid="text-error-code">{selectedError.error}</code>
+                    </p>
+                    <p className="text-sm text-gray-700 mt-1" data-testid="text-error-message">
+                      Technical error details reported from deployment system
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
-            <div className="bg-gray-50 px-4 py-3 sm:px-6 sm:flex sm:flex-row-reverse">
+            
+            {/* Footer */}
+            <div className="flex justify-end mt-6">
               <button
-                type="button"
                 onClick={() => setErrorModalOpen(false)}
-                className="mt-3 w-full inline-flex justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:ml-3 sm:w-auto sm:text-sm"
-                data-testid="button-close-modal"
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
+                data-testid="button-close-error"
               >
                 Close
               </button>
