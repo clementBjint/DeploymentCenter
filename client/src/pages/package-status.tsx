@@ -9,12 +9,95 @@ import {
   ChevronRight,
   Calendar,
   Users,
-  Activity
+  Activity,
+  ChevronDown
 } from 'lucide-react';
 import { Header } from '../components/dashboard/Header';
 import { Sidebar } from '../components/layout/Sidebar';
 
 const mockData = {
+  'webparts': {
+    name: 'Mozzaik365 - WebParts',
+    description: 'Core web parts collection for SharePoint Online',
+    versions: {
+      '3.2.0': {
+        releaseDate: '2025-10-08T09:00:00',
+        ring: 0,
+        deployments: [
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.2.0', deployed: '2025-10-09' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '3.1.5', deployed: '2025-10-08', error: 'E_PERM_DENIED: The remote server returned an error: (401) Unauthorized.' },
+        ]
+      },
+      '3.1.5': {
+        releaseDate: '2025-09-25T11:30:00',
+        ring: 0,
+        deployments: [
+          { client: 'Alpha Systems', tenant: 'alphasystems.onmicrosoft.com', siteName: 'Main App Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '3.1.5', deployed: '2025-09-26' },
+          { client: 'Apex Industries', tenant: 'apexindustries.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.1.5', deployed: '2025-09-26' },
+        ]
+      },
+      '3.1.0': {
+        releaseDate: '2025-09-10T14:00:00',
+        ring: 1,
+        deployments: [
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.1.0', deployed: '2025-09-11' },
+          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.1.0', deployed: '2025-09-12' },
+        ]
+      },
+      '3.0.8': {
+        releaseDate: '2025-08-28T10:15:00',
+        ring: 1,
+        deployments: [
+          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.0.8', deployed: '2025-08-29' },
+          { client: 'Cloud Technologies', tenant: 'cloudtechnologies.onmicrosoft.com', siteName: 'Apps', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '3.0.8', deployed: '2025-08-30' },
+        ]
+      },
+      '3.0.5': {
+        releaseDate: '2025-08-15T15:45:00',
+        ring: 2,
+        deployments: [
+          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', siteName: 'Global App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.0.5', deployed: '2025-08-16' },
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '3.0.5', deployed: '2025-08-17' },
+        ]
+      },
+      '3.0.0': {
+        releaseDate: '2025-08-01T09:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.0.0', deployed: '2025-08-02' },
+          { client: 'Echo Systems', tenant: 'echo.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.0.0', deployed: '2025-08-03' },
+        ]
+      },
+      '2.9.2': {
+        releaseDate: '2025-07-20T13:30:00',
+        ring: 2,
+        deployments: [
+          { client: 'Falcon Industries', tenant: 'falcon.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.9.2', deployed: '2025-07-21' },
+        ]
+      },
+      '2.9.0': {
+        releaseDate: '2025-07-05T11:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Global Tech', tenant: 'globaltech.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.9.0', deployed: '2025-07-06' },
+        ]
+      },
+      '2.8.5': {
+        releaseDate: '2025-06-20T14:30:00',
+        ring: 2,
+        deployments: [
+          { client: 'Harbor Systems', tenant: 'harbor.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.8.5', deployed: '2025-06-21' },
+        ]
+      },
+      '2.8.0': {
+        releaseDate: '2025-06-01T10:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Innovation Labs', tenant: 'innovationlabs.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.8.0', deployed: '2025-06-02' },
+        ]
+      }
+    }
+  },
   'newsletter': {
     name: 'Mozzaik365 - Newsletter',
     description: 'Newsletter web part for SharePoint Online',
@@ -112,6 +195,85 @@ const mockData = {
         ]
       }
     }
+  },
+  'translator': {
+    name: 'Mozzaik365 - Translator',
+    description: 'Multilingual content translation web part',
+    versions: {
+      '2.5.0': {
+        releaseDate: '2025-10-01T13:00:00',
+        ring: 0,
+        deployments: [
+          { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.5.0', deployed: '2025-10-02' },
+          { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.5.0', deployed: '2025-10-02' },
+        ]
+      },
+      '2.4.5': {
+        releaseDate: '2025-09-15T10:30:00',
+        ring: 0,
+        deployments: [
+          { client: 'Beta Technologies', tenant: 'betatechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '2.4.0', deployed: '2025-09-15', error: 'E_NETWORK_ERROR: Connection to the remote server could not be established.' },
+          { client: 'Business Solutions', tenant: 'businesssolutions.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.4.5', deployed: '2025-09-16' },
+        ]
+      },
+      '2.4.0': {
+        releaseDate: '2025-09-01T14:00:00',
+        ring: 1,
+        deployments: [
+          { client: 'Chi Technologies', tenant: 'chitechnologies.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.4.0', deployed: '2025-09-02' },
+          { client: 'Cloud Technologies', tenant: 'cloudtechnologies.onmicrosoft.com', siteName: 'Apps', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '2.4.0', deployed: '2025-09-03' },
+        ]
+      },
+      '2.3.8': {
+        releaseDate: '2025-08-20T11:15:00',
+        ring: 1,
+        deployments: [
+          { client: 'Contoso Ltd.', tenant: 'contoso.onmicrosoft.com', siteName: 'Global App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.3.8', deployed: '2025-08-21' },
+        ]
+      },
+      '2.3.5': {
+        releaseDate: '2025-08-05T09:30:00',
+        ring: 2,
+        deployments: [
+          { client: 'Crest Corp', tenant: 'crestcorp.onmicrosoft.com', siteName: 'Default Catalog', siteUrl: '.../sites/apps', status: 'up-to-date', installed: '2.3.5', deployed: '2025-08-06' },
+        ]
+      },
+      '2.3.0': {
+        releaseDate: '2025-07-25T15:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Delta Airlines', tenant: 'delta.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.3.0', deployed: '2025-07-26' },
+        ]
+      },
+      '2.2.5': {
+        releaseDate: '2025-07-10T12:45:00',
+        ring: 2,
+        deployments: [
+          { client: 'Echo Systems', tenant: 'echo.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.2.5', deployed: '2025-07-11' },
+        ]
+      },
+      '2.2.0': {
+        releaseDate: '2025-06-28T10:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Falcon Industries', tenant: 'falcon.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.2.0', deployed: '2025-06-29' },
+        ]
+      },
+      '2.1.5': {
+        releaseDate: '2025-06-15T14:30:00',
+        ring: 2,
+        deployments: [
+          { client: 'Global Tech', tenant: 'globaltech.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.1.5', deployed: '2025-06-16' },
+        ]
+      },
+      '2.1.0': {
+        releaseDate: '2025-06-01T11:00:00',
+        ring: 2,
+        deployments: [
+          { client: 'Harbor Systems', tenant: 'harbor.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '2.1.0', deployed: '2025-06-02' },
+        ]
+      }
+    }
   }
 };
 
@@ -164,15 +326,16 @@ const StatusBadge = ({ status }: { status: Status | 'done' }) => {
 };
 
 export default function PackageStatus() {
+  const [selectedPackage, setSelectedPackage] = useState<keyof typeof mockData>('newsletter');
   const [viewTab, setViewTab] = useState<ViewTab>('all-versions');
   const [selectedVersion, setSelectedVersion] = useState('');
   const [currentFilter, setCurrentFilter] = useState<Status | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [selectedError, setSelectedError] = useState<{ client: string; siteName: string; error: string } | null>(null);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const packageKey = 'newsletter';
-  const packageData = mockData[packageKey];
+  const packageData = mockData[selectedPackage];
 
   // Get version summaries for the package
   const getVersionSummaries = (): VersionSummary[] => {
@@ -256,6 +419,15 @@ export default function PackageStatus() {
     setViewTab('version-details');
   };
 
+  const handlePackageChange = (packageKey: keyof typeof mockData) => {
+    setSelectedPackage(packageKey);
+    setViewTab('all-versions');
+    setSelectedVersion('');
+    setCurrentFilter('all');
+    setSearchQuery('');
+    setDropdownOpen(false);
+  };
+
   const formatDateTime = (dateStr: string) => {
     const date = new Date(dateStr);
     return date.toLocaleString('en-US', { 
@@ -281,37 +453,79 @@ export default function PackageStatus() {
         <Box flex="1" minH="calc(100vh - 4rem)">
           <main className="py-10">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Package Header */}
+              {/* Package Header with Dropdown */}
               <div className="mb-8">
-                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-lg p-6 border border-blue-200">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-start gap-4">
-                      <div className="p-3 bg-blue-600 rounded-lg">
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200 shadow-sm">
+                  <div className="flex items-start justify-between flex-wrap gap-4">
+                    <div className="flex items-start gap-4 flex-1">
+                      <div className="p-3 bg-blue-600 rounded-xl shadow-md">
                         <Package className="h-8 w-8 text-white" />
                       </div>
-                      <div>
-                        <h1 className="text-3xl font-bold text-slate-900">{packageData.name}</h1>
-                        <p className="text-slate-600 mt-1">{packageData.description}</p>
-                        <div className="flex items-center gap-6 mt-4">
+                      <div className="flex-1">
+                        {/* Package Selector Dropdown */}
+                        <div className="relative inline-block mb-3">
+                          <button
+                            onClick={() => setDropdownOpen(!dropdownOpen)}
+                            className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                            data-testid="button-package-selector"
+                          >
+                            <span className="text-sm font-semibold text-slate-900">{packageData.name}</span>
+                            <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`} />
+                          </button>
+                          
+                          {dropdownOpen && (
+                            <>
+                              <div 
+                                className="fixed inset-0 z-10" 
+                                onClick={() => setDropdownOpen(false)}
+                              />
+                              <div className="absolute z-20 mt-2 w-72 bg-white rounded-lg shadow-xl border border-slate-200 py-1">
+                                {Object.entries(mockData).map(([key, pkg]) => (
+                                  <button
+                                    key={key}
+                                    onClick={() => handlePackageChange(key as keyof typeof mockData)}
+                                    className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors ${
+                                      selectedPackage === key ? 'bg-blue-50' : ''
+                                    }`}
+                                    data-testid={`option-package-${key}`}
+                                  >
+                                    <div className="font-medium text-slate-900">{pkg.name}</div>
+                                    <div className="text-xs text-slate-500 mt-1">{pkg.description}</div>
+                                  </button>
+                                ))}
+                              </div>
+                            </>
+                          )}
+                        </div>
+                        
+                        <p className="text-slate-600 mb-4">{packageData.description}</p>
+                        
+                        <div className="flex items-center gap-6 flex-wrap">
                           <div className="flex items-center gap-2">
-                            <Calendar className="h-5 w-5 text-slate-500" />
+                            <div className="p-2 bg-blue-100 rounded-lg">
+                              <Calendar className="h-4 w-4 text-blue-600" />
+                            </div>
                             <div>
-                              <div className="text-xs text-slate-500">Latest Version</div>
-                              <div className="text-sm font-semibold text-slate-900">{latestVersion}</div>
+                              <div className="text-xs text-slate-500 font-medium">Latest Version</div>
+                              <div className="text-sm font-bold text-slate-900">{latestVersion}</div>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Activity className="h-5 w-5 text-slate-500" />
+                            <div className="p-2 bg-purple-100 rounded-lg">
+                              <Activity className="h-4 w-4 text-purple-600" />
+                            </div>
                             <div>
-                              <div className="text-xs text-slate-500">Total Versions</div>
-                              <div className="text-sm font-semibold text-slate-900">{totalVersions}</div>
+                              <div className="text-xs text-slate-500 font-medium">Total Versions</div>
+                              <div className="text-sm font-bold text-slate-900">{totalVersions}</div>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <Users className="h-5 w-5 text-slate-500" />
+                            <div className="p-2 bg-green-100 rounded-lg">
+                              <Users className="h-4 w-4 text-green-600" />
+                            </div>
                             <div>
-                              <div className="text-xs text-slate-500">Total Clients</div>
-                              <div className="text-sm font-semibold text-slate-900">{totalClients}</div>
+                              <div className="text-xs text-slate-500 font-medium">Total Clients</div>
+                              <div className="text-sm font-bold text-slate-900">{totalClients}</div>
                             </div>
                           </div>
                         </div>
