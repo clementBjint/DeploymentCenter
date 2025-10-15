@@ -4,6 +4,13 @@ This is the Jint365 Deployment Center - a full-stack web application for managin
 
 **Note**: The application was recently rebranded from Mozzaik365 to Jint365 (October 2025).
 
+## Recent Updates (October 2025)
+- **Package Status Page**: Enhanced with "Out of date" status support
+  - Added filter tab for out-of-date deployments
+  - Status breakdown cards now include "Out of date" count when version filter is active
+  - Mock data includes examples of out-of-date deployments
+  - Status badge styling uses orange for out-of-date (vs green for up-to-date, red for error, blue for in-progress)
+
 # User Preferences
 
 Preferred communication style: Simple, everyday language.

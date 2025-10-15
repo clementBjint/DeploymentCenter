@@ -24,6 +24,7 @@ const mockData = {
         deployments: [
           { client: 'Acme Corporation', tenant: 'acme.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'up-to-date', installed: '3.2.0', deployed: '2025-10-09' },
           { client: 'Advanced Systems', tenant: 'advancedsystems.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'error', installed: '3.1.5', deployed: '2025-10-08', error: 'E_PERM_DENIED: The remote server returned an error: (401) Unauthorized.' },
+          { client: 'Legacy Systems Inc', tenant: 'legacy.onmicrosoft.com', siteName: 'App Catalog', siteUrl: '.../sites/appcatalog', status: 'out-of-date', installed: '3.0.5', deployed: '2025-08-15' },
         ]
       },
       '3.1.5': {
@@ -299,12 +300,13 @@ interface VersionSummary {
   status: 'done' | 'in-progress' | 'error';
 }
 
-const StatusBadge = ({ status }: { status: Status | 'done' }) => {
+const StatusBadge = ({ status }: { status: Status | 'done' | 'out-of-date' }) => {
   const styles = {
     'up-to-date': 'bg-green-100 text-green-800',
     'done': 'bg-green-100 text-green-800',
     'error': 'bg-red-100 text-red-800',
     'outdated': 'bg-amber-100 text-amber-800',
+    'out-of-date': 'bg-orange-100 text-orange-800',
     'in-progress': 'bg-blue-100 text-blue-800'
   };
 
@@ -313,6 +315,7 @@ const StatusBadge = ({ status }: { status: Status | 'done' }) => {
     'done': 'Done',
     'error': 'Error',
     'outdated': 'Outdated',
+    'out-of-date': 'Out of date',
     'in-progress': 'In Progress'
   };
 
@@ -462,6 +465,7 @@ export default function PackageStatus() {
   // Calculate status breakdown when a specific version is selected
   const versionStatusBreakdown = versionFilter !== 'all' ? {
     upToDate: filteredDeployments.filter(d => d.status === 'up-to-date').length,
+    outOfDate: filteredDeployments.filter(d => d.status === 'out-of-date').length,
     error: filteredDeployments.filter(d => d.status === 'error').length,
     inProgress: filteredDeployments.filter(d => d.status === 'in-progress').length,
     total: filteredDeployments.length
@@ -600,6 +604,15 @@ export default function PackageStatus() {
                                 <div>
                                   <div className="text-xs text-slate-500 font-medium">Up to Date</div>
                                   <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.upToDate}</div>
+                                </div>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <div className="p-2 bg-orange-100 rounded-lg">
+                                  <AlertTriangle className="h-4 w-4 text-orange-600" />
+                                </div>
+                                <div>
+                                  <div className="text-xs text-slate-500 font-medium">Out of date</div>
+                                  <div className="text-sm font-bold text-slate-900">{versionStatusBreakdown.outOfDate}</div>
                                 </div>
                               </div>
                               <div className="flex items-center gap-2">
@@ -772,6 +785,13 @@ export default function PackageStatus() {
                               data-testid="filter-all"
                             >
                               All
+                            </button>
+                            <button
+                              onClick={() => setCurrentFilter('out-of-date')}
+                              className={`whitespace-nowrap py-3 px-1 text-sm ${currentFilter === 'out-of-date' ? 'border-b-2 border-blue-600 text-blue-900 font-semibold' : 'border-b-2 border-transparent text-slate-500'}`}
+                              data-testid="filter-out-of-date"
+                            >
+                              Out of date
                             </button>
                             <button
                               onClick={() => setCurrentFilter('error')}
