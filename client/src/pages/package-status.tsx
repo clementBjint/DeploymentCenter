@@ -896,6 +896,7 @@ export default function PackageStatus() {
                               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Client</th>
                               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Site</th>
                               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Status</th>
+                              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Ring</th>
                               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Installed Version</th>
                               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-slate-500 uppercase tracking-wider">Last Deployed</th>
                               <th scope="col" className="relative px-6 py-3">
@@ -916,6 +917,13 @@ export default function PackageStatus() {
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap">
                                   <StatusBadge status={deployment.status} />
+                                </td>
+                                <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                                  {(() => {
+                                    const deploymentVersion = selectedVersion || (deployment as any).version;
+                                    const deploymentRing = deploymentVersion ? (packageData.versions as any)[deploymentVersion]?.ring : undefined;
+                                    return deploymentRing !== undefined ? deploymentRing : '-';
+                                  })()}
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.installed}</td>
                                 <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">{deployment.deployed}</td>
