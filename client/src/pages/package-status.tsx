@@ -332,11 +332,13 @@ export default function PackageStatus() {
   const [selectedVersion, setSelectedVersion] = useState('');
   const [currentFilter, setCurrentFilter] = useState<Status | 'all'>('all');
   const [versionFilter, setVersionFilter] = useState<string>('all');
+  const [ringFilter, setRingFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [selectedError, setSelectedError] = useState<{ client: string; siteName: string; error: string } | null>(null);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [versionDropdownOpen, setVersionDropdownOpen] = useState(false);
+  const [ringDropdownOpen, setRingDropdownOpen] = useState(false);
 
   const packageData = mockData[selectedPackage];
 
@@ -425,11 +427,17 @@ export default function PackageStatus() {
   const filteredDeployments = (viewTab === 'all-versions' ? [] : viewTab === 'version-details' && selectedVersion ? deployments : allClientDeployments).filter((d: Deployment) => {
     const matchesFilter = currentFilter === 'all' || d.status === currentFilter;
     const matchesVersionFilter = versionFilter === 'all' || d.installed === versionFilter;
+    
+    // Get ring for this deployment by finding its version in the versions object
+    const deploymentVersion = selectedVersion || (d as any).version;
+    const deploymentRing = deploymentVersion ? (packageData.versions as any)[deploymentVersion]?.ring : undefined;
+    const matchesRingFilter = ringFilter === 'all' || (deploymentRing !== undefined && deploymentRing.toString() === ringFilter);
+    
     const matchesSearch = searchQuery === '' || 
       d.client.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.siteName.toLowerCase().includes(searchQuery.toLowerCase()) ||
       d.tenant.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesFilter && matchesVersionFilter && matchesSearch;
+    return matchesFilter && matchesVersionFilter && matchesRingFilter && matchesSearch;
   });
 
   const handleViewDetails = (version: string) => {
@@ -444,6 +452,7 @@ export default function PackageStatus() {
     setSelectedVersion('');
     setCurrentFilter('all');
     setVersionFilter('all');
+    setRingFilter('all');
     setSearchQuery('');
     setDropdownOpen(false);
   };
@@ -527,54 +536,106 @@ export default function PackageStatus() {
 
                           {/* Version Filter - only show in Clients tab without specific version */}
                           {viewTab === 'version-details' && !selectedVersion && (
-                            <div className="relative inline-block">
-                              <button
-                                onClick={() => setVersionDropdownOpen(!versionDropdownOpen)}
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                                data-testid="button-version-filter"
-                              >
-                                <span className="text-sm font-semibold text-slate-900">{versionFilter === 'all' ? 'All Versions' : `Version ${versionFilter}`}</span>
-                                <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${versionDropdownOpen ? 'rotate-180' : ''}`} />
-                              </button>
-                              
-                              {versionDropdownOpen && (
-                                <>
-                                  <div 
-                                    className="fixed inset-0 z-10" 
-                                    onClick={() => setVersionDropdownOpen(false)}
-                                  />
-                                  <div className="absolute z-20 mt-2 w-48 bg-white rounded-lg shadow-xl border border-slate-200 py-1 max-h-64 overflow-y-auto">
-                                    <button
-                                      onClick={() => {
-                                        setVersionFilter('all');
-                                        setVersionDropdownOpen(false);
-                                      }}
-                                      className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
-                                        versionFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
-                                      }`}
-                                      data-testid="option-version-all"
-                                    >
-                                      All Versions
-                                    </button>
-                                    {uniqueInstalledVersions.map((version) => (
+                            <>
+                              <div className="relative inline-block">
+                                <button
+                                  onClick={() => setVersionDropdownOpen(!versionDropdownOpen)}
+                                  className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                  data-testid="button-version-filter"
+                                >
+                                  <span className="text-sm font-semibold text-slate-900">{versionFilter === 'all' ? 'All Versions' : `Version ${versionFilter}`}</span>
+                                  <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${versionDropdownOpen ? 'rotate-180' : ''}`} />
+                                </button>
+                                
+                                {versionDropdownOpen && (
+                                  <>
+                                    <div 
+                                      className="fixed inset-0 z-10" 
+                                      onClick={() => setVersionDropdownOpen(false)}
+                                    />
+                                    <div className="absolute z-20 mt-2 w-48 bg-white rounded-lg shadow-xl border border-slate-200 py-1 max-h-64 overflow-y-auto">
                                       <button
-                                        key={version}
                                         onClick={() => {
-                                          setVersionFilter(version);
+                                          setVersionFilter('all');
                                           setVersionDropdownOpen(false);
                                         }}
                                         className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
-                                          versionFilter === version ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                          versionFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
                                         }`}
-                                        data-testid={`option-version-${version}`}
+                                        data-testid="option-version-all"
                                       >
-                                        Version {version}
+                                        All Versions
                                       </button>
-                                    ))}
-                                  </div>
-                                </>
-                              )}
-                            </div>
+                                      {uniqueInstalledVersions.map((version) => (
+                                        <button
+                                          key={version}
+                                          onClick={() => {
+                                            setVersionFilter(version);
+                                            setVersionDropdownOpen(false);
+                                          }}
+                                          className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                            versionFilter === version ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                          }`}
+                                          data-testid={`option-version-${version}`}
+                                        >
+                                          Version {version}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                              
+                              {/* Ring Filter */}
+                              <div className="relative inline-block">
+                                <button
+                                  onClick={() => setRingDropdownOpen(!ringDropdownOpen)}
+                                  className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                  data-testid="button-ring-filter-clients"
+                                >
+                                  <span className="text-sm font-semibold text-slate-900">{ringFilter === 'all' ? 'All Rings' : `Ring ${ringFilter}`}</span>
+                                  <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${ringDropdownOpen ? 'rotate-180' : ''}`} />
+                                </button>
+                                
+                                {ringDropdownOpen && (
+                                  <>
+                                    <div 
+                                      className="fixed inset-0 z-10" 
+                                      onClick={() => setRingDropdownOpen(false)}
+                                    />
+                                    <div className="absolute z-20 mt-2 w-40 bg-white rounded-lg shadow-xl border border-slate-200 py-1">
+                                      <button
+                                        onClick={() => {
+                                          setRingFilter('all');
+                                          setRingDropdownOpen(false);
+                                        }}
+                                        className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                          ringFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                        }`}
+                                        data-testid="option-ring-all-clients"
+                                      >
+                                        All Rings
+                                      </button>
+                                      {[0, 1, 2].map((ring) => (
+                                        <button
+                                          key={ring}
+                                          onClick={() => {
+                                            setRingFilter(ring.toString());
+                                            setRingDropdownOpen(false);
+                                          }}
+                                          className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                            ringFilter === ring.toString() ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                          }`}
+                                          data-testid={`option-ring-${ring}-clients`}
+                                        >
+                                          Ring {ring}
+                                        </button>
+                                      ))}
+                                    </div>
+                                  </>
+                                )}
+                              </div>
+                            </>
                           )}
                         </div>
                         
@@ -660,6 +721,7 @@ export default function PackageStatus() {
                         setViewTab('all-versions');
                         setSelectedVersion('');
                         setCurrentFilter('all');
+                        setVersionFilter('all');
                         setSearchQuery('');
                       }}
                       className={`whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${
@@ -679,6 +741,7 @@ export default function PackageStatus() {
                           setViewTab('version-details');
                           setCurrentFilter('all');
                           setVersionFilter('all');
+                          setRingFilter('all');
                           setSearchQuery('');
                         }
                       }}
@@ -699,7 +762,59 @@ export default function PackageStatus() {
               {viewTab === 'all-versions' && (
                 <div className="bg-white shadow sm:rounded-lg">
                   <div className="px-4 sm:px-6 py-4 border-b border-slate-200">
-                    <h3 className="text-lg font-semibold text-slate-900">Version Overview</h3>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                      <h3 className="text-lg font-semibold text-slate-900">Version Overview</h3>
+                      
+                      {/* Ring Filter */}
+                      <div className="relative inline-block">
+                        <button
+                          onClick={() => setRingDropdownOpen(!ringDropdownOpen)}
+                          className="inline-flex items-center gap-2 px-4 py-2 bg-white border border-slate-300 rounded-lg shadow-sm hover:bg-slate-50 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                          data-testid="button-ring-filter"
+                        >
+                          <span className="text-sm font-semibold text-slate-900">{ringFilter === 'all' ? 'All Rings' : `Ring ${ringFilter}`}</span>
+                          <ChevronDown className={`h-4 w-4 text-slate-500 transition-transform ${ringDropdownOpen ? 'rotate-180' : ''}`} />
+                        </button>
+                        
+                        {ringDropdownOpen && (
+                          <>
+                            <div 
+                              className="fixed inset-0 z-10" 
+                              onClick={() => setRingDropdownOpen(false)}
+                            />
+                            <div className="absolute z-20 mt-2 w-40 bg-white rounded-lg shadow-xl border border-slate-200 py-1">
+                              <button
+                                onClick={() => {
+                                  setRingFilter('all');
+                                  setRingDropdownOpen(false);
+                                }}
+                                className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                  ringFilter === 'all' ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                }`}
+                                data-testid="option-ring-all"
+                              >
+                                All Rings
+                              </button>
+                              {[0, 1, 2].map((ring) => (
+                                <button
+                                  key={ring}
+                                  onClick={() => {
+                                    setRingFilter(ring.toString());
+                                    setRingDropdownOpen(false);
+                                  }}
+                                  className={`w-full text-left px-4 py-2 hover:bg-slate-50 transition-colors text-sm ${
+                                    ringFilter === ring.toString() ? 'bg-blue-50 text-blue-900 font-medium' : 'text-slate-700'
+                                  }`}
+                                  data-testid={`option-ring-${ring}`}
+                                >
+                                  Ring {ring}
+                                </button>
+                              ))}
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    </div>
                   </div>
                   
                   <div className="overflow-x-auto">
@@ -717,7 +832,7 @@ export default function PackageStatus() {
                         </tr>
                       </thead>
                       <tbody className="bg-white divide-y divide-slate-200">
-                        {versionSummaries.map((version) => (
+                        {versionSummaries.filter(v => ringFilter === 'all' || v.ring.toString() === ringFilter).map((version) => (
                           <tr key={version.version} className="hover:bg-slate-50">
                             <td className="px-6 py-4 whitespace-nowrap">
                               <div className="text-sm font-medium text-slate-900">{version.version}</div>
